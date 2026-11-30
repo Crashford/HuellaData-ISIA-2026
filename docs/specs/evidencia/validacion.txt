@@ -1,0 +1,33 @@
+$ python tools/check_specs.py
+OK: 19 requisitos, 10 reglas, 6 contextos, 19 filas RTM. Cobertura estructural verificada.
+
+$ python tools/check_specs.py --impacto RN-01
+{
+  "regla": "RN-01",
+  "requisitos": [
+    "RF-01",
+    "RF-07"
+  ],
+  "contextos": [
+    "BC-01",
+    "BC-03",
+    "BC-05"
+  ],
+  "archivos": [
+    "features/funcionales.feature"
+  ],
+  "requiere_aprobacion": true
+}
+
+$ python -m unittest discover -s tests -v
+test_baseline (test_specs.SpecTests.test_baseline) ... ok
+test_impact_rn01 (test_specs.SpecTests.test_impact_rn01) ... ok
+test_mismatched_mapping (test_specs.SpecTests.test_mismatched_mapping) ... ok
+test_missing_scenario (test_specs.SpecTests.test_missing_scenario) ... ok
+test_orphan_requirement (test_specs.SpecTests.test_orphan_requirement) ... ok
+test_unknown_rule (test_specs.SpecTests.test_unknown_rule) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.021s
+
+OK

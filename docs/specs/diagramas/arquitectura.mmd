@@ -1,0 +1,13 @@
+flowchart TD
+ U[Auditor] --> F[React] --> A[FastAPI]
+ A --> Q[Cola persistente PostgreSQL] --> W[Agente servidor]
+ W --> M[Cliente MCP] --> E[ERP]
+ M --> C[CRM]
+ M --> P[POS]
+ M --> D[Documentos]
+ W --> L[GenAI local]
+ W --> R[RAG pgvector]
+ W --> S[Snapshot minimizado]
+ S --> V[Motor determinista] --> H[Hallazgos]
+ R --> H
+ H --> U

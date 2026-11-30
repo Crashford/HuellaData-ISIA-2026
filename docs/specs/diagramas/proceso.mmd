@@ -1,0 +1,14 @@
+flowchart TD
+ A[Solicitar auditoría] --> B[Consultar fuentes MCP]
+ B --> C[Normalizar y congelar evidencia]
+ C --> D{Identidad y cobertura suficientes}
+ D -- No --> I[Indeterminado]
+ D -- Sí --> E{Excepción verificada}
+ E -- Sí --> X[Excepción verificada]
+ E -- Pendiente --> I
+ E -- No --> F{Autorización aplicable al evento}
+ F -- Sí --> G[Sin hallazgo para la regla]
+ F -- No --> H[Posible inconsistencia]
+ H --> R[RAG y recomendación]
+ I --> R
+ R --> J[Revisión humana]

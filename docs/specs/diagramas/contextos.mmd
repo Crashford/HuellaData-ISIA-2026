@@ -1,0 +1,8 @@
+flowchart LR
+ I[BC-03 Integraciones] --> T[BC-01 Identidad]
+ I --> A[BC-02 Autorizaciones]
+ I --> U[BC-05 Auditoría]
+ T --> U
+ A --> U
+ C[BC-04 Cumplimiento] --> U
+ U --> H[BC-06 Hallazgos]

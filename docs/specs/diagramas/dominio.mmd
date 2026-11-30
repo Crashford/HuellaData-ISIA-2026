@@ -1,0 +1,13 @@
+classDiagram
+ Titular "1" *-- "0..*" VinculoOrigen
+ Titular "1" --> "0..*" Autorizacion
+ Autorizacion "1" *-- "1..*" VersionAutorizacion
+ Autorizacion "1" *-- "0..*" Revocacion
+ Fuente "1" *-- "0..*" EventoTratamiento
+ Politica "1" *-- "1..*" Regla
+ Politica "1" *-- "0..*" Excepcion
+ Auditoria "1" *-- "1" Snapshot
+ Auditoria "1" *-- "0..*" Evaluacion
+ Evaluacion "1" --> "0..1" Hallazgo
+ Hallazgo "1" *-- "0..*" Evidencia
+ Hallazgo "1" *-- "0..*" Revision

@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "coverage": "COMPLETE",
+  "organization": "ORG-DEMO",
+  "subject": "T-001",
+  "authorization": {
+    "id": "AUT-001",
+    "purposes": [
+      "FACTURACION"
+    ],
+    "from": "2026-11-01T00:00:00Z",
+    "evidence": "doc/AUT-001#p1"
+  },
+  "events": [
+    {
+      "id": "ERP-01",
+      "purpose": "FACTURACION",
+      "at": "2026-11-03T12:00:00Z",
+      "expected": "SIN_HALLAZGO"
+    },
+    {
+      "id": "CRM-01",
+      "purpose": "PUBLICIDAD",
+      "at": "2026-11-04T12:00:00Z",
+      "expected": "POSIBLE_INCONSISTENCIA"
+    }
+  ],
+  "exception": "NONE_APPLICABLE"
+}
