@@ -2,10 +2,7 @@
 Proyecto ISIA 2026-II | Entrega 1 | v0.1.0
 
 ## Equipo
-Grupo 6   Yeison Forero           yaforeroro@unal.edu.co
-          Alejandro Salazar        
-          Jorge Celemin
-          Pablo Olaya
+Grupo 6  
 
 ## Propósito
 Auditar retrospectivamente operaciones de tratamiento de datos en pymes colombianas, contrastando evidencia de ERP, CRM, POS y autorizaciones documentales. Generar hallazgos explicables, nunca sanciones ni decisiones jurídicas automáticas.
