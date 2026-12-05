@@ -8,3 +8,15 @@
 | F-05 | Trazabilidad completa | Riesgo de requisitos huérfanos | Checker y pruebas de mutaciones | Validación semántica humana |
 
 Lecciones: separar interpretación IA de evaluación determinista; no confundir objetivo NFR con medición; distinguir hipótesis de resultados y evidencias reales de ejemplos. No se ha validado producto ni originalidad definitiva.
+
+## F-06 Conflicto entre políticas vigentes
+
+- **Consulta pendiente con especialista.** ¿Qué criterio debe aplicarse cuando dos
+  políticas vigentes y aplicables al mismo evento producen resultados incompatibles
+  después de aplicar la precedencia publicada?
+- **Trazabilidad.** RF-04, RF-05 y RF-07. RN-02, RN-04, RN-05 y RN-08.
+  [Caso de aceptación](../../specs/001-prototipo-auditoria/spec.md#casos-candidatos-a-consulta-con-un-especialista).
+- **Tratamiento provisional.** Registrar `INDETERMINADO` con las versiones de políticas
+  y reglas, los resultados en conflicto y la evidencia. Remitir a revisión humana.
+- **Registro de resolución.** Incorporar la fecha, la decisión del especialista, su
+  justificación y las versiones afectadas cuando se resuelva la consulta.
