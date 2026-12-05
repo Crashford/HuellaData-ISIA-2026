@@ -79,3 +79,32 @@ del prototipo aún deben ejecutarse.
 
 **Commit.** Esta entrada se incorpora al commit local del diseño. El hash del commit
 base se referencia en la lista de tareas que parte de él.
+
+## 2026-12-05 · Reproducibilidad y dependencias de la lista de tareas
+
+| Ajuste | Justificación y comprobación prevista |
+| --- | --- |
+| T031 y T032 programan `.env.example` y las instrucciones de instalación, arranque y pruebas en el README. T035 comprueba la revisión candidata desde un clon limpio y volúmenes nuevos. | La entrega debe poder reproducirse con la configuración de contenedores de T002 y con la clave de Gemini inyectada solo en el servidor. T035 también repite el recorrido integrado. |
+| T033 y T034 programan dos skills propias bajo `skills/`, con evidencia de uso para trazabilidad y revisión de cobertura del caso C. | La evidencia fechada permitirá comprobar el uso de ambas skills sobre artefactos del prototipo. |
+| T019 verifica el vencimiento al exportar y reproducir. T017 cubre ambos `410` con reloj controlado y archivos aún presentes. T027 conserva la limpieza física y la comprobación por categoría. | La verificación de P2 queda disponible antes de P3 y de la limpieza física. |
+| T022 exige confirmar muestras, catálogo y criterios de aplicabilidad antes de cerrar los datos y resultados de prueba. T023 consume ese acuerdo. | La recuperación RAG y la prueba de abstención deben usar ejemplos y resultados aprobados por el equipo. |
+
+**Artefactos.** [Lista de tareas](../../specs/001-prototipo-auditoria/tasks.md),
+[especificación](../../specs/001-prototipo-auditoria/spec.md),
+[plan](../../specs/001-prototipo-auditoria/plan.md) y
+[contrato HTTP](../../specs/001-prototipo-auditoria/contracts/api.md).
+
+**Pendientes.** Aprobar muestras, catálogo y aplicabilidad en T022. Confirmar acceso,
+proyecto y modelo de Gemini en T001, ventana de idempotencia en T011, alcance del
+ensayo operativo en T016 y plazos por categoría en T027. F-06 continúa en consulta
+con el especialista. El análisis documental también identificó que T012 y T014
+omiten citas explícitas a `Evaluación.riesgoPreliminar`, `Revisión.riesgoFinal`
+y `Revisión.accionPropuesta` del modelo. El equipo puede revisar esa precisión
+antes de aprobar la lista.
+
+**Estado.** Ajustes listos para revisión documental. Se conserva P1 → P2 → P3; T001
+puede ejecutarse temprano y T029/T035 mantienen una sola auditoría para agente,
+MCP, RAG y Gemini. La comprobación desde un clon limpio corresponde a la
+implementación futura.
+
+**Commit.** Pendiente de revisión del equipo.
