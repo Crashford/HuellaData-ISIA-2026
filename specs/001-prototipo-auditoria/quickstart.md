@@ -1,0 +1,66 @@
+# Guía de validación de P1, P2 y P3
+
+## Validación disponible en el repositorio
+
+Desde la raíz, con Python 3.11 o posterior:
+
+```powershell
+python tools/check_specs.py
+python -m unittest discover -s tests -v
+```
+
+Estos comandos verifican la línea base documental. La guía siguiente define la aceptación del prototipo cuando exista la implementación. Los comandos de arranque de servicios se documentarán cuando se disponga de ellos.
+
+## Preparación de la demostración
+
+Iniciar la API y un worker con una base persistente. Cargar los tres casos de la [especificación](spec.md), una organización adicional para probar aislamiento, dos roles de prueba y la política versionada. Habilitar el fallo documental selectivo para C. Iniciar el servidor MCP con los adaptadores sintéticos, preparar el índice RAG con las dos versiones autorizadas de prueba y habilitar un modelo GenAI capaz de devolver una salida estructurada. Usar los cuerpos y estados del [contrato HTTP](contracts/api.md).
+
+## Prueba de extremo a extremo
+
+Conservar el ID de auditoría, los IDs de ejecución P2/P3 y las observaciones siguientes en la evidencia de aceptación. La prueba examina trazas emitidas durante la ejecución y coteja las salidas en la vista del auditor.
+
+1. Con el auditor de la organización de prueba, solicitar la auditoría para el intervalo de los casos A, B y C. Confirmar `202` con referencia. Enviar dos veces en paralelo la misma clave y verificar un solo ID y trabajo. Cambiar el intervalo con la misma clave y esperar `409`.
+2. Consultar la ejecución hasta su estado terminal. En la traza **del agente servidor**, verificar qué trabajo reclamó, qué lecturas coordinó, cómo trató el fallo de C y cuándo selló el snapshot y llamó al motor. En **MCP**, comprobar la versión negociada y solicitudes y respuestas de `tools/list` y `tools/call` para `listar_eventos` y `consultar_historial`. Cotejar los identificadores de esas llamadas con las etapas del agente. Verificar `COMPLETADA_PARCIAL` y los estados `SIN_HALLAZGO`, `POSIBLE_INCONSISTENCIA` e `INDETERMINADO`. Cotejar la evidencia, la regla versionada y la cobertura por ámbito de los tres casos.
+3. Consultar los hallazgos. Conservar el ID de B y abrir su revisión con la versión esperada, motivo y referencias del resultado. Confirmar que B permanece `EN_REVISION` durante P2 y P3. La prueba aislada de P1 puede cerrar B en este paso.
+4. Exportar el paquete de esa misma auditoría y enviarlo a reproducción. Comprobar coincidencia de estados y referencias para A, B y C y verificar cero invocaciones **MCP, RAG y GenAI** durante esa reproducción, mediante trazas y contadores de los puertos. Repetir con fuentes y modelo desconectados como control. Alterar un campo del snapshot y comprobar `422`. En ensayos controlados, simular ausencia de versión y expiración, y verificar `409` y `410`.
+5. Solicitar una recomendación del mismo hallazgo B con el corpus `CORPUS-SIM@1`. Verificar que **RAG** ejecutó una búsqueda para B y devolvió el fragmento `POL-SIM-01@1#publicidad`, que exige verificar la autorización por finalidad antes de decidir la acción correctiva. Confirmar que el identificador y el texto de ese fragmento forman parte del contexto enviado al modelo. La traza de **GenAI** muestra la invocación real, modelo, versión y salida. Comprobar que la cita pertenezca a los fragmentos recuperados y que su extracto sea literal. El auditor lee la pauta y confirma que sustenta la acción propuesta para B. Repetir la inferencia real con `CORPUS-SIM@2`, que solo ofrece un glosario versionado que menciona publicidad sin aportar una pauta aplicable. Comprobar que se recupera y pasa al modelo, y que la API devuelve `201`, `ABSTENCION`, `SOPORTE_INSUFICIENTE` y `afirmaciones: []`. Ambas salidas se consultan mientras B sigue abierto y su estado de evaluación permanece `POSIBLE_INCONSISTENCIA`.
+6. Tras consultar y revisar ambas salidas de P3, cerrar B mediante la revisión humana. Verificar decisión, motivo, actor, instante y evidencia. Intentar una nueva recomendación y comprobar `409 HALLAZGO_CERRADO`, sin nuevas llamadas RAG o GenAI. Consultar el historial y las salidas previas. En casos separados, probar cierre con versión previa, registro incompleto y acceso desde otra organización.
+
+### Prueba controlada de una cita literal sin respaldo
+
+Reusar B abierto y la recuperación real de `CORPUS-SIM@2`. En una prueba de integración, sustituir solo la salida del adaptador GenAI por una propuesta estructurada de la acción `VERIFICAR_AUTORIZACION_PUBLICIDAD` con una cita literal del glosario recuperado. Usar el mismo servicio de validación y publicación de P3. Esta prueba fuerza el intento de recomendación en cada ejecución. La demo conserva sus inferencias reales.
+
+1. Confirmar que pasan los controles automáticos de pertenencia y literalidad.
+2. Confirmar que el control de aplicabilidad falla. Los metadatos de esa versión clasifican el fragmento como glosario y carecen de una pauta que habilite la acción para la regla y finalidad de B.
+3. Verificar que el único resultado persistido y visible sea `ABSTENCION`, con `SOPORTE_INSUFICIENTE` y sin acción, y que el resultado de evaluación de B se conserve. Como controles separados, una cita a un fragmento ajeno o un extracto alterado debe producir `CITAS_INVALIDAS`.
+4. Contrastar manualmente los dos textos de prueba. El auditor documenta qué oración de la política respalda la acción y por qué la definición de glosario no la respalda. El cotejo literal no sustituye el juicio sobre el contenido.
+
+### Demostración del registro de ejecución
+
+Abrir `GET /auditorias/{id}/trazas` con el ID de P1. Paginar hasta recorrer la secuencia y comprobar que todos los eventos tienen `auditoria_id`, fecha y hora UTC, etapa, tipo, estado y origen. La siguiente tabla muestra los hitos esperados en orden relativo para la ejecución sin reinicios. Entre ellos pueden aparecer otras lecturas o intentos.
+
+| Etapa | Hitos y comprobación |
+| --- | --- |
+| P1 · Inicio y lecturas | `TRABAJO_INICIADO` y `MCP_RESULTADO` por cada llamada. Para el último intento documental de C, comprobar el error `FUENTE_NO_DISPONIBLE`. |
+| P1 · Observación del agente | `REINTENTOS_AGOTADOS` y `COBERTURA_PARCIAL` con origen `AGENTE`. Seguir la referencia de cobertura de C y mostrar al auditor «El repositorio documental no estuvo disponible para este caso». Cotejar la misma referencia en la evaluación `INDETERMINADO`. |
+| P1 · Evaluación y fin | `SNAPSHOT_SELLADO`, `MOTOR_EJECUTADO` y `TRABAJO_FINALIZADO` con resultado de ejecución `COMPLETADA_PARCIAL`. Confirmar desde la evaluación que A y B conservan su cobertura completa. |
+| P2 · Reproducción | `MOTOR_EJECUTADO` para la ejecución P2, con referencia a la comparación. Confirmar que las llamadas MCP, RAG y GenAI se limitan a las etapas que las usan. |
+| P3 · Recomendación y abstención | Por cada ejecución P3, observar `RAG_RESULTADO` seguido de `GENAI_RESULTADO`. Para el corpus insuficiente, verificar `ABSTENCION` con `SOPORTE_INSUFICIENTE` y la observación `ABSTENCION_EVIDENCIA_INSUFICIENTE` enlazada a la salida validada. |
+
+Consultar las decisiones humanas desde el historial del hallazgo, con actor, fecha, motivo y evidencias. Verificar que una observación del agente se pueda repetir con el mismo acuse y que el registro operativo conserve una sola fila. Inyectar marcadores ficticios de secreto, identificador crudo, prompt completo y documento completo en las entradas de prueba y comprobar que no aparecen en los logs persistidos ni en la vista. Verificar que se rechace la consulta de otra organización y que `registrar_evento` quede fuera del catálogo MCP.
+
+## Prueba temprana de inferencia con Gemini
+
+Gemini es el proveedor elegido para P3. Al inicio del trabajo, ejecutar una prueba de acceso independiente con un proyecto autorizado por el equipo y un modelo Gemini configurado con salida estructurada. La prueba precede la implementación de P3. Inyectar `GEMINI_API_KEY` únicamente en el proceso servidor mediante su configuración de secretos. Mantener la clave fuera del frontend, las peticiones del navegador, Git, capturas y logs. [Configuración de claves](https://ai.google.dev/gemini-api/docs/api-key) · [Salidas estructuradas](https://ai.google.dev/gemini-api/docs/structured-output).
+
+1. Desde el servidor, solicitar una inferencia real con la vista minimizada y sintética de B y el fragmento de política sintética. Repetir con el glosario sintético. El adaptador puede probarse con los dos contextos preparados antes de conectar el índice RAG.
+2. Verificar que se recibe una respuesta real en cada caso y que se puede validar contra el esquema interno. Cotejar recomendación o abstención con el control de publicación. Registrar solo hora, identificador de correlación, modelo efectivo, duración y resultado validado. Verificar que el navegador y los logs carecen de la clave.
+3. Con el secreto ausente, el servidor debe informar indisponibilidad del proveedor sin exponer configuración en la respuesta. Un fallo de red, credenciales o cuota queda como fallo técnico. Documentar el resultado y confirmar con el equipo el proyecto y el modelo que se usarán en la demo.
+
+## Controles complementarios
+
+1. En ejecuciones separadas, detener el worker después de confirmar la solicitud, durante lecturas paginadas, después de sellar el snapshot y después de confirmar resultados antes del acuse. Reiniciar con la misma base. Comprobar que cada trabajo confirmado conserva su ID, que usa la última generación y que se materializa un solo resultado por evento/regla y un solo hallazgo correspondiente. Medir recuperación y alcance de fallos por separado.
+2. En ensayos del contrato HTTP, solicitar P3 en `PENDIENTE` y en `EN_REVISION` y comprobar `201`. Cerrar un hallazgo de prueba mientras RAG o GenAI está en curso y verificar `409 HALLAZGO_CERRADO` sin persistir la salida en curso.
+3. Ejecutar 20 intentos cruzados y 10 intentos de escritura a través del servidor MCP de la demo. Confirmar las denegaciones y revisar que las trazas queden libres de identificadores crudos y secretos. Probar con reloj controlado la expiración y la limpieza según los plazos que apruebe el equipo.
+
+Registrar versión, casos ejecutados y resultados. Mantener separados los objetivos de RNF de las mediciones, y dejar F-06 pendiente de la consulta con especialista.

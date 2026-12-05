@@ -25,4 +25,4 @@
 
 ## Notas
 
-La comprobación es documental. El equipo aprobó la especificación. La ejecución de los escenarios queda pendiente. La demostración incluye P1 y P2. P3 y RF-08 quedan condicionados a la verificación de ambas historias.
+La comprobación es documental. El equipo aprobó el ajuste de alcance. P1, P2 y P3 son obligatorias y conservan ese orden de construcción. RF-08 se verifica en P3. CE-05 vincula los cuatro componentes con una prueba integrada. La ejecución de los escenarios queda pendiente.

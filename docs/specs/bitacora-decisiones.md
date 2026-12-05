@@ -1,0 +1,81 @@
+﻿# Bitácora de decisiones y cambios de HuellaData
+
+Registrar en esta bitácora cada decisión o cambio relevante de las siguientes etapas, con fecha, decisión o cambio, motivo, artefactos afectados, estado de revisión o verificación y hash del commit cuando esté disponible.
+
+## 2026-12-04 · Cuatro componentes obligatorios en el prototipo
+
+**Decisión del equipo.** Integrar y demostrar GenAI, Server-Side Agents, RAG y MCP en el prototipo. P3 y RF-08 pasan al alcance obligatorio. Se mantiene el orden de construcción P1, P2 y P3.
+
+**Motivo.** P3 había quedado como ampliación. Se corrigió el alcance para que un recorrido demostrable incluya los cuatro componentes: el agente del lado servidor consulta las fuentes por MCP en P1, P2 reproduce desde entradas congeladas y P3 recupera fragmentos con RAG e invoca GenAI para recomendar o abstenerse en el hallazgo de P1.
+
+**Requisitos y criterios afectados.** RF-03, RF-08, RF-09, RF-11, RF-12, RNF-05, RNF-06 y RNF-07. CE-02 comprueba la reproducción, CE-03 el respaldo o abstención, CE-04 los controles de acceso y escritura y CE-05 la evidencia correlacionada de los cuatro componentes. [Requisitos y criterios de aceptación](../../specs/001-prototipo-auditoria/spec.md).
+
+**Artefactos afectados.** [Plan](../../specs/001-prototipo-auditoria/plan.md), [decisiones de arquitectura](../../specs/001-prototipo-auditoria/research.md), [modelo](../../specs/001-prototipo-auditoria/data-model.md), [API](../../specs/001-prototipo-auditoria/contracts/api.md), [eventos y MCP](../../specs/001-prototipo-auditoria/contracts/events.md), [secuencias](../../specs/001-prototipo-auditoria/sequences.md), [prueba integrada](../../specs/001-prototipo-auditoria/quickstart.md#prueba-de-extremo-a-extremo) y [checklist](../../specs/001-prototipo-auditoria/checklists/requirements.md).
+
+**Estado.** Decisión de alcance confirmada por el equipo. Revisión del ajuste documental pendiente. La ejecución de la prueba de extremo a extremo queda para la implementación.
+
+**Commit.** Pendiente de revisión del equipo.
+
+## 2026-12-05 · Registro operativo y observaciones del agente
+
+**Decisión de diseño.** Incorporar `registrar_evento` como herramienta interna del
+agente servidor y guardar en el backend eventos estructurados por auditoría. El backend
+registra los hitos automáticos. BC-06 conserva el historial de la revisión humana.
+
+**Motivo.** La secuencia de eventos permite comprobar qué ocurrió en cada etapa.
+En la demo, una observación enlaza el error documental de C con la cobertura que
+explica su estado `INDETERMINADO`. El esquema acotado limita los datos guardados
+y permite distinguir una abstención por evidencia insuficiente de un error técnico.
+
+**Trazabilidad y artefactos.** RF-03, RF-08, RF-09, RF-10 y RF-11, RN-04, RN-06,
+RN-07, RN-08, RN-09 y RN-10, y los controles de RNF-05, RNF-06 y RNF-07.
+[CE-05 en la especificación](../../specs/001-prototipo-auditoria/spec.md#resultados-medibles),
+[plan](../../specs/001-prototipo-auditoria/plan.md),
+[decisión D-08](../../specs/001-prototipo-auditoria/research.md),
+[modelo](../../specs/001-prototipo-auditoria/data-model.md),
+[API](../../specs/001-prototipo-auditoria/contracts/api.md),
+[contrato del registro](../../specs/001-prototipo-auditoria/contracts/events.md#registro-operativo-de-la-auditoría),
+[secuencias](../../specs/001-prototipo-auditoria/sequences.md) y
+[validación de la demo](../../specs/001-prototipo-auditoria/quickstart.md#demostración-del-registro-de-ejecución).
+
+**Estado.** Diseño propuesto para revisión del equipo. La prueba integrada queda
+pendiente de implementación.
+
+**Commit.** Pendiente de revisión del equipo.
+
+## 2026-12-05 · Orden de la demo, respaldo de citas y proveedor de P3
+
+| Estado de revisión | Decisión o asunto | Justificación | Artefactos y comprobación prevista |
+| --- | --- | --- | --- |
+| Confirmado por el equipo | El hallazgo B queda abierto durante P2 y P3. El cierre humano se registra al final de la demo integrada. P1 aislada conserva su prueba de cierre. | Permite al auditor cotejar la reproducción y ambas salidas de P3 antes de decidir. | [Especificación](../../specs/001-prototipo-auditoria/spec.md), [guía](../../specs/001-prototipo-auditoria/quickstart.md#prueba-de-extremo-a-extremo) y [secuencias](../../specs/001-prototipo-auditoria/sequences.md). Observar B abierto durante ambos recorridos y registrar el cierre después de revisar las salidas. |
+| Contrato propuesto para revisión | Admitir recomendaciones en `PENDIENTE` y `EN_REVISION`. Responder `409 HALLAZGO_CERRADO` si B está cerrado al solicitar o al publicar. | Hace explícito el ciclo de la revisión y evita guardar una recomendación nueva después de un cierre concurrente. | [Contrato HTTP](../../specs/001-prototipo-auditoria/contracts/api.md#publicación-y-cierre-en-p3). Probar los dos estados admitidos, el rechazo sin invocaciones tras el cierre y el cierre durante una generación. |
+| Confirmado por el equipo | Una cita literal del glosario de publicidad sin pauta aplicable debe producir abstención. El auditor verifica el respaldo de la cita. | Un extracto puede ser auténtico y, aun así, carecer de una pauta para la acción. | [CE-03](../../specs/001-prototipo-auditoria/spec.md#resultados-medibles) y [prueba controlada](../../specs/001-prototipo-auditoria/quickstart.md#prueba-controlada-de-una-cita-literal-sin-respaldo). Forzar la propuesta con una cita literal y cotejar manualmente política y glosario. |
+| Propuesta D-09 en revisión | Acotar acciones y clasificar la aplicabilidad con metadatos versionados del corpus sintético. | Permite rechazar la propuesta del glosario aun si pasa el cotejo literal. | [Modelo](../../specs/001-prototipo-auditoria/data-model.md), [decisión D-09](../../specs/001-prototipo-auditoria/research.md) y [API](../../specs/001-prototipo-auditoria/contracts/api.md). Revisar con el equipo el catálogo y las anotaciones. La prueba debe devolver `ABSTENCION`, `SOPORTE_INSUFICIENTE` y una lista de afirmaciones vacía. |
+| Propuesta D-10 en revisión | Evaluar Gemini con datos sintéticos y clave solo en el servidor. Pendientes el proveedor definitivo, el modelo y el proyecto de prueba. | Se necesita comprobar una inferencia real y el manejo de la credencial antes de elegir el proveedor para la demo. | [Plan](../../specs/001-prototipo-auditoria/plan.md), [decisión D-10](../../specs/001-prototipo-auditoria/research.md) y [prueba temprana](../../specs/001-prototipo-auditoria/quickstart.md#prueba-temprana-de-inferencia-con-gemini). Ejecutar dos inferencias sintéticas, validar la salida y verificar ausencia de la clave en el navegador y logs. |
+
+**Commit.** Pendiente de revisión del equipo.
+
+## 2026-12-05 · Aprobación del diseño y elección de Gemini
+
+**Confirmado por el equipo.** Se aprueba el diseño de P1, P2 y P3 y se elige Gemini como
+proveedor de GenAI para P3. El orden de construcción sigue siendo P1 → P2 → P3. La
+prueba de acceso a Gemini se programa al inicio con dos inferencias sintéticas, clave
+solo en el servidor y sin adelantar la implementación de la historia.
+
+**Justificación y verificación.** La prueba temprana permite descubrir problemas de
+acceso y de salida estructurada antes de integrar P3. La demo integrada reutilizará la
+misma auditoría y el auditor cerrará B después de observar la reproducción y las dos
+salidas de P3. [Plan](../../specs/001-prototipo-auditoria/plan.md),
+[decisión D-10](../../specs/001-prototipo-auditoria/research.md) y
+[guía de validación](../../specs/001-prototipo-auditoria/quickstart.md).
+
+**Pendientes.** Confirmar proyecto y modelo concretos para la verificación de Gemini,
+revisar el catálogo y las muestras del corpus sintético y acordar retención, ventana de
+idempotencia y alcance del ensayo de recuperación. F-06 sigue en consulta pendiente
+con especialista y conserva el tratamiento provisional `INDETERMINADO`.
+
+**Estado.** Diseño aprobado para generar tareas. La prueba de acceso y los recorridos
+del prototipo aún deben ejecutarse.
+
+**Commit.** Esta entrada se incorpora al commit local del diseño. El hash del commit
+base se referencia en la lista de tareas que parte de él.
