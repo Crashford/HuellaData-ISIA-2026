@@ -203,3 +203,31 @@ implementación de P1 desde T007. T001 sigue abierta.
 [contrato MCP](../../backend/tests/contract/test_mcp.py),
 [fixture](../../backend/tests/fixtures/auditoria_abc.json) y
 [recorrido](../../backend/tests/integration/test_recorrido_p1.py).
+
+## 2026-12-07 · Identidad, MCP y motor determinista de P1
+
+**Base de pruebas revisada.** `962209e3d20aef67af43b852b8ce94be89edaa38`.
+
+| Decisión | Evidencia para revisión |
+| --- | --- |
+| La correlación busca un identificador normalizado exacto dentro de la organización y fuente. Las autorizaciones conservan vigencias inmutables en intervalos UTC con fin exclusivo. | La prueba deja sin atribución una identidad con dos candidatos, descarta una autorización posterior y comprueba la revocación antes y desde el instante efectivo. La fecha desconocida se conserva como tal. |
+| Se usan dos herramientas MCP de solo lectura por stdio con el ámbito de organización fijado al iniciar el servidor. Se confirma página y cursor juntos en PostgreSQL. | Cliente y servidor negociaron MCP, listaron herramientas y ejecutaron llamadas paginadas. Se rechazó la escritura y la sesión no pudo registrar cobertura para otra organización. El repositorio documental falló solo en C. Un error posterior a una página dejó el cursor y los datos confirmados disponibles al reconectar. |
+| El motor recibe las referencias de evidencia y cobertura y aplica la precedencia publicada a la evaluación RN-02. | A obtuvo `SIN_HALLAZGO`, B `POSIBLE_INCONSISTENCIA` y C `INDETERMINADO` con el ID de su cobertura documental incompleta. El conflicto F-06 devolvió `INDETERMINADO` con las versiones, estados candidatos y referencias. La consulta al especialista sigue pendiente. |
+
+**Verificación.** Se descubrieron 28 pruebas de backend. Pasaron 22, incluidas
+las nueve de fundamentos y los tres contratos MCP. Las otras seis devolvieron el
+fallo esperado porque `POST /auditorias` aún no conecta la ejecución con el
+agente. La observación del agente se comprobará en el recorrido integrado.
+También pasaron el validador de especificaciones y sus seis pruebas documentales.
+
+**Artefactos.** [Pruebas de componentes](../../backend/tests/test_componentes_p1.py),
+[migración de cobertura](../../backend/migrations/002_integraciones.sql),
+[tareas](../../specs/001-prototipo-auditoria/tasks.md) y
+[reglas](reglas.md).
+
+**Estado.** T007, T008 y T009 verificadas por componente. El bloque queda para
+revisión conjunta antes de su commit y de T010. T001 sigue abierta.
+
+**Revisión del equipo (2026-12-07).** Se aprobó explícitamente T007 y T009.
+El equipo solicitó registrar el bloque T007–T009, con la evidencia de
+verificación de MCP de T008, y continuar únicamente con T010–T013.

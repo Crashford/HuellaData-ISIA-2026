@@ -15,11 +15,11 @@ class PersistenciaTests(TestCase):
         self.enterContext(esquema_de_prueba())
 
     def test_migracion_base_es_repetible(self):
-        self.assertEqual(aplicar_migraciones(), ["001_base"])
+        self.assertEqual(aplicar_migraciones(), ["001_base", "002_integraciones"])
         self.assertEqual(aplicar_migraciones(), [])
         with transaccion() as conexion:
-            filas = conexion.execute("SELECT version FROM migraciones").fetchall()
-        self.assertEqual(filas, [("001_base",)])
+            filas = conexion.execute("SELECT version FROM migraciones ORDER BY version").fetchall()
+        self.assertEqual(filas, [("001_base",), ("002_integraciones",)])
 
     def test_fallo_revierte_toda_la_transaccion(self):
         with transaccion() as conexion:
