@@ -153,3 +153,21 @@ commit de implementación y de T003.
 la contraseña de PostgreSQL de `compose.yaml`. Compose requiere
 `HUELLADATA_DB_PASSWORD` suministrada fuera de Git. El equipo aprobó registrar
 el entorno y la evidencia de T002. T001 sigue abierta por falta de acceso a Gemini.
+
+## 2026-12-07 · Fundamentos de sesión, transacciones y retención
+
+**Base del entorno.** `29b23f893890cb941d06817a17559ca22d2bc2c3`.
+
+| Decisión | Justificación y comprobación ejecutada |
+| --- | --- |
+| Contexto de sesión recuperado en el servidor a partir de un token Bearer opaco. PostgreSQL guarda el hash del token, su organización, su rol y su vencimiento. | El cliente no puede elegir su organización o rol por encabezado. Cuatro pruebas cubrieron contexto válido, `401` sin sesión válida, `403` por rol insuficiente y un `404` con el mismo código y mensaje para recurso ajeno o inexistente. El identificador de correlación se genera por respuesta. La prueba de recursos usó una ruta exclusiva de pruebas. |
+| Migraciones SQL numeradas, con checksum y bloqueo transaccional al aplicarlas. Compose espera que finalicen antes de iniciar API y worker. | Aplicar dos veces la migración base conservó una sola versión. Contra PostgreSQL, una transacción fallida revirtió la escritura previa y una migración fallida revirtió el esquema que intentó crear. |
+| Reloj UTC inyectable y plazos configurables de evidencias, snapshots, logs e historial. | Las pruebas usaron duraciones sintéticas por categoría y un reloj fijo para comprobar el límite de vencimiento. Cada categoría sin plazo configurado informa que sigue pendiente. Los valores de la demo se mantienen pendientes de aprobación en T027. |
+
+**Verificación.** Nueve pruebas de T003/T004 aprobadas con PostgreSQL en el
+proyecto aislado `huelladata-fundamentos`. La API y el proxy del frontend
+respondieron tras el arranque y una nueva ejecución de la migración informó
+«Esquema al día». T001 continúa abierta a la espera de las inferencias reales.
+
+**Estado.** T003 y T004 verificadas. Cambios y pruebas preparados para revisión
+conjunta del equipo antes del commit de implementación y de T005.

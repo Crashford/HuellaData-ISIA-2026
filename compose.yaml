@@ -8,9 +8,11 @@ x-backend: &backend
     PGDATABASE: huelladata
     PGUSER: huelladata
     PGPASSWORD: ${HUELLADATA_DB_PASSWORD:?Configura HUELLADATA_DB_PASSWORD fuera de Git}
-  depends_on:
-    postgres:
-      condition: service_healthy
+    PGTZ: UTC
+    HUELLADATA_RETENCION_EVIDENCIAS_DIAS: ${HUELLADATA_RETENCION_EVIDENCIAS_DIAS:-}
+    HUELLADATA_RETENCION_SNAPSHOTS_DIAS: ${HUELLADATA_RETENCION_SNAPSHOTS_DIAS:-}
+    HUELLADATA_RETENCION_LOGS_DIAS: ${HUELLADATA_RETENCION_LOGS_DIAS:-}
+    HUELLADATA_RETENCION_HISTORIAL_DIAS: ${HUELLADATA_RETENCION_HISTORIAL_DIAS:-}
 
 services:
   postgres:
@@ -26,8 +28,17 @@ services:
       interval: 3s
       timeout: 3s
       retries: 15
+  migraciones:
+    <<: *backend
+    command: ["python", "-m", "src.persistencia"]
+    depends_on:
+      postgres:
+        condition: service_healthy
   api:
     <<: *backend
+    depends_on:
+      migraciones:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${HUELLADATA_API_PORT:-18000}:8000"
     healthcheck:
@@ -37,6 +48,9 @@ services:
       retries: 15
   worker:
     <<: *backend
+    depends_on:
+      migraciones:
+        condition: service_completed_successfully
     command: ["python", "-m", "src.worker"]
   frontend:
     build: ./frontend

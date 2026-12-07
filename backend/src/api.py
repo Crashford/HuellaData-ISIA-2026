@@ -1,14 +1,28 @@
 import psycopg
 from fastapi import FastAPI, HTTPException
 
-app = FastAPI(title="HuellaData")
+from .persistencia import transaccion
+from .seguridad import Auditor, ErrorAcceso, responder_error_acceso
 
 
-@app.get("/health")
-def health() -> dict[str, str]:
-    try:
-        with psycopg.connect(connect_timeout=3, application_name="huelladata-api") as connection:
-            connection.execute("SELECT 1")
-    except psycopg.Error:
-        raise HTTPException(status_code=503, detail="PostgreSQL no disponible") from None
-    return {"status": "ok", "database": "ok"}
+def crear_app() -> FastAPI:
+    app = FastAPI(title="HuellaData")
+    app.add_exception_handler(ErrorAcceso, responder_error_acceso)
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        try:
+            with transaccion(application_name="huelladata-api") as conexion:
+                conexion.execute("SELECT 1")
+        except psycopg.Error:
+            raise HTTPException(status_code=503, detail="PostgreSQL no disponible") from None
+        return {"status": "ok", "database": "ok"}
+
+    @app.get("/sesion")
+    def sesion(auditor: Auditor) -> dict[str, str]:
+        return {"actorId": auditor.actor_id, "orgId": auditor.org_id, "rol": auditor.rol}
+
+    return app
+
+
+app = crear_app()

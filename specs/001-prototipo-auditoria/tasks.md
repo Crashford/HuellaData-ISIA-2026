@@ -19,8 +19,8 @@ Cada tarea identifica sus dependencias, resultado, rutas previstas y verificaci�
 
 ## Fase 2. Fundamentos
 
-- [ ] T003 [P] Implementar el ámbito de sesión, rol auditor y errores uniformes en `backend/src/seguridad.py` y `backend/tests/test_seguridad.py` tras T002. Verificar `401` sin sesión, `403` por rol y `404` uniforme para recursos ajenos o inexistentes.
-- [ ] T004 [P] Preparar transacciones, migraciones, reloj UTC y configuración por tipo de retención en `backend/src/persistencia.py`, `backend/src/configuracion.py` y `backend/migrations/001_base.sql` tras T002. Verificar rollback y cambios de configuración con reloj de prueba. Los plazos de la demo se aprueban en T027.
+- [X] T003 [P] Implementar el ámbito de sesión, rol auditor y errores uniformes en `backend/src/seguridad.py` y `backend/tests/test_seguridad.py` tras T002. Verificar `401` sin sesión, `403` por rol y `404` uniforme para recursos ajenos o inexistentes.
+- [X] T004 [P] Preparar transacciones, migraciones, reloj UTC y configuración por tipo de retención en `backend/src/persistencia.py`, `backend/src/configuracion.py` y `backend/migrations/001_base.sql` tras T002. Verificar rollback y cambios de configuración con reloj de prueba. Los plazos de la demo se aprueban en T027.
 
 ## Fase 3. US1 · P1 · Auditoría y revisión
 
