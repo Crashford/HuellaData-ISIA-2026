@@ -9,6 +9,7 @@ from queue import Empty, Queue
 import subprocess
 import sys
 from threading import Thread
+from uuid import uuid4
 
 from pydantic import ValidationError
 
@@ -23,9 +24,11 @@ class ErrorMcp(RuntimeError):
 
 
 class ClienteMcp:
-    def __init__(self, proceso: subprocess.Popen, org_id: str, timeout: float):
+    def __init__(self, proceso: subprocess.Popen, org_id: str, timeout: float, observador=None):
         self._proceso = proceso
         self._org_id = org_id
+        self._observador = observador
+        self._sesion_id = uuid4()
         self._timeout = timeout
         self._id = 0
         self._respuestas: Queue[str | None] = Queue()
@@ -55,6 +58,22 @@ class ClienteMcp:
             raise ErrorMcp("CONEXION_MCP_CERRADA") from None
 
     def _solicitar(self, metodo: str, params: dict) -> dict:
+        estado = "OK"
+        try:
+            return self._intercambiar(metodo, params)
+        except ErrorMcp as error:
+            estado = {"TIMEOUT": "TIMEOUT", "OPERACION_DENEGADA": "DENEGADO"}.get(error.codigo, "ERROR")
+            raise
+        finally:
+            if self._observador is not None:
+                herramienta = params.get("name")
+                self._observador(estado, {
+                    "metodo": metodo, "sesionId": self._sesion_id, "solicitudId": self._id,
+                    "herramienta": herramienta if herramienta in {"listar_eventos", "consultar_historial"} else None,
+                    "versionProtocolo": PROTOCOLO,
+                })
+
+    def _intercambiar(self, metodo: str, params: dict) -> dict:
         self._enviar(metodo, params)
         try:
             linea = self._respuestas.get(timeout=self._timeout)
@@ -121,7 +140,7 @@ class ClienteMcp:
 
 
 @contextmanager
-def abrir_mcp(org_id: str, fuentes: Path, *, timeout: float = 30):
+def abrir_mcp(org_id: str, fuentes: Path, *, timeout: float = 30, observador=None):
     entorno = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "WINDIR", "LANG") if k in os.environ}
     entorno.update(HUELLADATA_MCP_ORG_ID=org_id, HUELLADATA_FUENTES_SINTETICAS=str(fuentes.resolve()))
     with subprocess.Popen(
@@ -129,7 +148,7 @@ def abrir_mcp(org_id: str, fuentes: Path, *, timeout: float = 30):
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         text=True, encoding="utf-8", env=entorno,
     ) as proceso:
-        cliente = ClienteMcp(proceso, org_id, timeout)
+        cliente = ClienteMcp(proceso, org_id, timeout, observador)
         try:
             cliente.inicializar()
             yield cliente

@@ -40,6 +40,7 @@ class Evaluacion:
     evidencia_ids: tuple[str, ...]
     cobertura_ids: tuple[str, ...]
     conflicto: tuple[ResultadoPolitica, ...] = ()
+    riesgo_preliminar: str | None = None
 
 
 def _resolver_politica(

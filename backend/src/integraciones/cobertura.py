@@ -45,6 +45,7 @@ class Cobertura:
     error_codigo: str | None = None
     items: tuple[dict, ...] = ()
     evidencia_expira_en: datetime | None = None
+    fallos_consecutivos: int = 0
 
     @property
     def cobertura_id(self) -> str:
@@ -61,7 +62,7 @@ def cargar_cobertura(lectura: AmbitoLectura) -> Cobertura | None:
     with transaccion() as conexion:
         fila = conexion.execute(
             """
-            SELECT estado, cursor_confirmado, intentos, error_codigo, items, evidencia_expira_en
+            SELECT estado, cursor_confirmado, intentos, error_codigo, items, evidencia_expira_en, fallos_consecutivos
             FROM coberturas WHERE org_id = %s AND cobertura_id = %s
             """,
             (lectura.org_id, lectura.cobertura_id),
@@ -70,20 +71,22 @@ def cargar_cobertura(lectura: AmbitoLectura) -> Cobertura | None:
 
 
 def _desde_fila(lectura: AmbitoLectura, fila: tuple) -> Cobertura:
-    estado, cursor, intentos, error, items, expira_en = fila
-    return Cobertura(lectura, estado, cursor, intentos, error, tuple(items), expira_en)
+    estado, cursor, intentos, error, items, expira_en, fallos = fila
+    return Cobertura(lectura, estado, cursor, intentos, error, tuple(items), expira_en, fallos)
 
 
 def guardar_avance(
     lectura: AmbitoLectura, cursor_leido: str | None, *,
     items: tuple[dict, ...] = (), siguiente: str | None = None, error: str | None = None,
-    evidencia_expira_en: datetime | None = None,
+    evidencia_expira_en: datetime | None = None, verificar_vigencia=None,
 ) -> Cobertura:
     """Confirma página y cursor juntos. Conserva el avance al fallar una lectura."""
     if error is None and siguiente is not None and siguiente == cursor_leido:
         raise ValueError("El cursor no avanzó.")
     clave = (lectura.org_id, lectura.cobertura_id)
     with transaccion() as conexion:
+        if verificar_vigencia is not None:
+            verificar_vigencia(conexion)
         conexion.execute(
             """
             INSERT INTO coberturas (org_id, cobertura_id, auditoria_id, fuente_id, ambito, desde, hasta,
@@ -95,7 +98,7 @@ def guardar_avance(
         )
         anterior = _desde_fila(lectura, conexion.execute(
             """
-            SELECT estado, cursor_confirmado, intentos, error_codigo, items, evidencia_expira_en
+            SELECT estado, cursor_confirmado, intentos, error_codigo, items, evidencia_expira_en, fallos_consecutivos
             FROM coberturas WHERE org_id = %s AND cobertura_id = %s FOR UPDATE
             """,
             clave,
@@ -113,17 +116,18 @@ def guardar_avance(
         fila = conexion.execute(
             """
             UPDATE coberturas SET estado = %s, cursor_confirmado = %s, intentos = intentos + 1,
-                error_codigo = %s, items = %s WHERE org_id = %s AND cobertura_id = %s
-            RETURNING estado, cursor_confirmado, intentos, error_codigo, items, evidencia_expira_en
+                error_codigo = %s, items = %s, fallos_consecutivos = %s WHERE org_id = %s AND cobertura_id = %s
+            RETURNING estado, cursor_confirmado, intentos, error_codigo, items, evidencia_expira_en, fallos_consecutivos
             """,
-            (estado, cursor, error, Jsonb(list(acumulados)), *clave),
+            (estado, cursor, error, Jsonb(list(acumulados)),
+             anterior.fallos_consecutivos + 1 if error is not None else 0, *clave),
         ).fetchone()
         return _desde_fila(lectura, fila)
 
 
 def capturar_cobertura(
     cliente: ClienteMcp, lectura: AmbitoLectura, *, limite: int = 100,
-    evidencia_expira_en: datetime | None = None,
+    evidencia_expira_en: datetime | None = None, verificar_vigencia=None,
 ) -> Cobertura:
     if cliente.org_id != lectura.org_id:
         raise ValueError("La sesión MCP y el ámbito de cobertura deben pertenecer a la misma organización.")
@@ -139,10 +143,12 @@ def capturar_cobertura(
                 raise ErrorMcp("CURSOR_NO_AVANZA")
         except ErrorMcp as exc:
             return guardar_avance(
-                lectura, cursor, error=exc.codigo, evidencia_expira_en=evidencia_expira_en
+                lectura, cursor, error=exc.codigo, evidencia_expira_en=evidencia_expira_en,
+                verificar_vigencia=verificar_vigencia
             )
         actual = guardar_avance(
             lectura, cursor, items=tuple(item.model_dump(mode="json", exclude_none=True) for item in pagina.items),
             siguiente=pagina.siguienteCursor, evidencia_expira_en=evidencia_expira_en,
+            verificar_vigencia=verificar_vigencia,
         )
     return actual

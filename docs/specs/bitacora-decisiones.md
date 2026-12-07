@@ -231,3 +231,42 @@ revisión conjunta antes de su commit y de T010. T001 sigue abierta.
 **Revisión del equipo (2026-12-07).** Se aprobó explícitamente T007 y T009.
 El equipo solicitó registrar el bloque T007–T009, con la evidencia de
 verificación de MCP de T008, y continuar únicamente con T010–T013.
+
+## 2026-12-07 · Registro, trabajo persistente, snapshot y agente
+
+**Base revisada por el equipo.** `78f5a5a84c791806dbb451b076f73436488dfd5b`.
+
+| Decisión | Comprobación ejecutada |
+| --- | --- |
+| Registrar observaciones y eventos automáticos con formato tipado y secuencia por auditoría. Las referencias se validan por organización y auditoría. | El reintento del mismo hecho devuelve el mismo acuse. Se rechazaron referencias de otra auditoría u organización y campos de clave, prompt, documento e identificador crudo. |
+| Confirmar solicitud, trabajo y evento de outbox en una transacción. Reclamar trabajos con bloqueo de fila y comprobar la generación y el vencimiento antes de escribir. | Una operación fallida revirtió los tres registros. La misma clave y contenido devolvió el mismo ID y el contenido distinto dio conflicto. La ejecución reemplazada no pudo guardar cobertura, snapshot ni observaciones. La clave se conserva durante la vida de la auditoría hasta que el equipo defina la ventana pública. |
+| Fijar las versiones al aceptar la solicitud y sellar su contenido canónico con SHA-256. Los resultados son únicos por auditoría, evento y regla. | Se rechazó el contenido alterado, se conservó el ID al repetir una evaluación y se verificaron una evaluación con riesgo preliminar y otra sin él. |
+| El worker consulta las fuentes sintéticas mediante MCP por stdio y monta el fixture de Compose en solo lectura. Persiste el avance y reprograma los reintentos con un presupuesto por ámbito. | La prueba ejecutó el proceso del worker, confirmó tres fallos documentales solo en C y cotejó el mismo ID de cobertura incompleta en la observación del agente y el resultado `INDETERMINADO`. A quedó `SIN_HALLAZGO` y B `POSIBLE_INCONSISTENCIA`. Se verificaron el snapshot y los dos eventos de outbox. Las esperas se redujeron en la prueba. |
+
+**Regresiones.** Se descubrieron 33 pruebas de backend. Pasaron 27. Las seis
+restantes siguen en rojo porque falta `POST /auditorias`. La proyección y el
+cierre humano de B esperan T014. La consulta HTTP de resultados, trazas y riesgo
+preliminar espera T015. Los plazos de retención siguen pendientes de aprobación.
+
+**Estado.** T010–T013 verificadas en sus límites. El bloque queda sin commit
+para revisión del equipo antes de T014. T001 sigue abierta.
+
+**Artefactos.** [Pruebas del worker y sus fundamentos](../../backend/tests/test_trabajos_p1.py),
+[tareas](../../specs/001-prototipo-auditoria/tasks.md) y
+[contrato de eventos](../../specs/001-prototipo-auditoria/contracts/events.md).
+
+## 2026-12-07 · Pausa y publicación del avance de entrega 2
+
+**Avance verificado.** T002–T010 y T013 conservaron su verificación. Se
+descubrieron 33 pruebas de backend. Pasaron 27, incluida la ejecución directa
+del worker que verificó A/B/C y la referencia de cobertura incompleta de C.
+
+**Trabajo abierto.** T011 y T012 tienen verificación interna, pero permanecen
+abiertas por los contratos HTTP de T015 y, para el riesgo preliminar de T012,
+la comprobación posterior a la revisión humana de T014. T001 permanece abierta
+porque no se ejecutaron las dos inferencias reales. T014 y las tareas siguientes
+quedan pendientes. La ventana pública de idempotencia y los plazos de
+retención siguen pendientes de decisión.
+
+**Entrega.** Se detuvo la implementación y se solicitó guardar y publicar este
+punto de control en `entregable-2`. [Estado de tareas](../../specs/001-prototipo-auditoria/tasks.md).
