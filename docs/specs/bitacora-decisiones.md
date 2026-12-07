@@ -171,3 +171,35 @@ respondieron tras el arranque y una nueva ejecución de la migración informó
 
 **Estado.** T003 y T004 verificadas. Cambios y pruebas preparados para revisión
 conjunta del equipo antes del commit de implementación y de T005.
+
+## 2026-12-07 · Contratos y datos sintéticos de P1
+
+**Base de fundamentos.** `144d0c49a97aaad3a3681a7508935d1e991fe721`.
+
+**Decisión de pruebas.** Los contratos HTTP usan la aplicación y sesiones de
+prueba de PostgreSQL. El contrato MCP inicia el servidor por stdio y valida el
+catálogo, la lectura paginada y el rechazo de una escritura. Para conectar esas
+pruebas con la implementación de P1, la convención propuesta es cargar
+`auditoria_abc.json` mediante `HUELLADATA_FUENTES_SINTETICAS` y fijar el contexto
+del subproceso MCP con `HUELLADATA_MCP_ORG_ID`. Los estados esperados quedan en
+las aserciones. El fixture contiene hechos de entrada, evidencias e
+indisponibilidad documental limitada a C.
+
+**Comprobación.** Se descubrieron 19 pruebas de backend con PostgreSQL aislado.
+Pasaron las nueve de fundamentos y la validación del fixture. Los seis
+escenarios HTTP llegaron a `POST /auditorias`, aún ausente, y los tres de MCP
+identificaron que falta el servidor stdio de T008. No hubo errores de
+descubrimiento. El recorrido exige que C quede `INDETERMINADO` y que la
+observación del agente enlace el mismo ID de cobertura incompleta usado por
+el motor. A y B deben conservar cobertura completa y sus estados respectivos.
+El contrato de revisión exige motivo y evidencia para cerrar B.
+
+**Estado.** T005 y T006 verificadas en la fase de preparación de pruebas.
+Quedan pendientes la revisión del equipo, el commit del bloque y la
+implementación de P1 desde T007. T001 sigue abierta.
+
+**Artefactos.** [Tareas](../../specs/001-prototipo-auditoria/tasks.md),
+[contrato HTTP](../../backend/tests/contract/test_auditoria_p1.py),
+[contrato MCP](../../backend/tests/contract/test_mcp.py),
+[fixture](../../backend/tests/fixtures/auditoria_abc.json) y
+[recorrido](../../backend/tests/integration/test_recorrido_p1.py).

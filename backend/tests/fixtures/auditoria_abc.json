@@ -1,0 +1,93 @@
+{
+  "organizacionId": "ORG-SIM",
+  "solicitud": {
+    "desde": "2026-11-01T00:00:00Z",
+    "hasta": "2026-11-02T00:00:00Z",
+    "fuentes": [
+      "crm",
+      "documental"
+    ]
+  },
+  "eventos": [
+    {
+      "eventoId": "EV-SIM-001",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:00:00Z",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "SIM-CRM-001",
+        "localizador": "crm/EV-SIM-001",
+        "contenidoSintetico": "Evento CRM sintético 1",
+        "hash": "388588e12bff716be047601af308c728af861874df8533286cb62ee60d217257"
+      }
+    },
+    {
+      "eventoId": "EV-SIM-002",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T10:00:00Z",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "SIM-CRM-002",
+        "localizador": "crm/EV-SIM-002",
+        "contenidoSintetico": "Evento CRM sintético 2",
+        "hash": "963d65da4e7ab600d40b14ab3d30d7b4d495a415f43031bccf1f32f816bab857"
+      }
+    },
+    {
+      "eventoId": "EV-SIM-003",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T11:00:00Z",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "SIM-CRM-003",
+        "localizador": "crm/EV-SIM-003",
+        "contenidoSintetico": "Evento CRM sintético 3",
+        "hash": "d92c7edcb6e5b401d379b70347133ce3dd15108eab3bb891f9ffa0c44af9c049"
+      }
+    }
+  ],
+  "historial": {
+    "T-SIM-001": [
+      {
+        "id": "AUT-SIM-001",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "SIM-AUT-001",
+          "localizador": "documental/AUT-SIM-001#p1",
+          "contenidoSintetico": "Autorización ficticia 1 para facturación.",
+          "hash": "9b336abf5540460408fc570ffe74dd1af733f522b1386cb9b0fafd574697058b"
+        }
+      }
+    ],
+    "T-SIM-002": [
+      {
+        "id": "AUT-SIM-002",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "SIM-AUT-002",
+          "localizador": "documental/AUT-SIM-002#p1",
+          "contenidoSintetico": "Autorización ficticia 2 para facturación.",
+          "hash": "220001d65f367b49f253477f71efc20b8f7bb2df9f62177242f209ea1cea17b9"
+        }
+      }
+    ]
+  },
+  "fallosDocumentales": {
+    "T-SIM-003": "FUENTE_NO_DISPONIBLE"
+  }
+}
