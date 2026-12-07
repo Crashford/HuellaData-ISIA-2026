@@ -1,4 +1,4 @@
-﻿# Bitácora de decisiones y cambios de HuellaData
+# Bitácora de decisiones y cambios de HuellaData
 
 Registrar en esta bitácora cada decisión o cambio relevante de las siguientes etapas, con fecha, decisión o cambio, motivo, artefactos afectados, estado de revisión o verificación y hash del commit cuando esté disponible.
 
@@ -108,3 +108,24 @@ MCP, RAG y Gemini. La comprobación desde un clon limpio corresponde a la
 implementación futura.
 
 **Commit.** Pendiente de revisión del equipo.
+
+## 2026-12-07 · Campos de riesgo y acción en T012 y T014
+
+**Ajuste.** T012 cita `Evaluación.riesgoPreliminar`. T014 cita
+`Revisión.riesgoFinal` y `Revisión.accionPropuesta`. Los tres campos son opcionales
+según el modelo y el contrato HTTP.
+
+**Justificación y comprobación prevista.** La evaluación debe conservar el riesgo
+preliminar cuando se haya producido, incluso después de una revisión humana. El
+historial debe devolver el riesgo final y la acción propuesta en la revisión en
+que el auditor los haya registrado. Las pruebas cubrirán también una evaluación
+sin riesgo preliminar y una revisión válida que omita ambos campos. El ajuste
+cierra la omisión de referencias detectada en el análisis de la lista anterior.
+
+**Artefactos.** [Lista de tareas](../../specs/001-prototipo-auditoria/tasks.md),
+[modelo](../../specs/001-prototipo-auditoria/data-model.md) y
+[contrato HTTP](../../specs/001-prototipo-auditoria/contracts/api.md).
+
+**Aprobación del equipo (2026-12-07).** El equipo aprobó el ajuste de T012 y T014
+y autorizó el commit documental y la implementación de T001 y T002. La aprobación
+mantiene la revisión del equipo antes de T003 y del primer commit de implementación.
