@@ -1,0 +1,52 @@
+name: huelladata
+
+x-backend: &backend
+  build: ./backend
+  environment:
+    PGHOST: postgres
+    PGPORT: "5432"
+    PGDATABASE: huelladata
+    PGUSER: huelladata
+    PGPASSWORD: ${HUELLADATA_DB_PASSWORD:?Configura HUELLADATA_DB_PASSWORD fuera de Git}
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: huelladata
+      POSTGRES_USER: huelladata
+      POSTGRES_PASSWORD: ${HUELLADATA_DB_PASSWORD:?Configura HUELLADATA_DB_PASSWORD fuera de Git}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "huelladata", "-d", "huelladata"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  api:
+    <<: *backend
+    ports:
+      - "127.0.0.1:${HUELLADATA_API_PORT:-18000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=4).close()"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+  worker:
+    <<: *backend
+    command: ["python", "-m", "src.worker"]
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    ports:
+      - "127.0.0.1:${HUELLADATA_FRONTEND_PORT:-15173}:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

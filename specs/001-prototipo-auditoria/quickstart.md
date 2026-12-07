@@ -11,6 +11,30 @@ python -m unittest discover -s tests -v
 
 Estos comandos verifican la línea base documental. La guía siguiente define la aceptación del prototipo cuando exista la implementación. Los comandos de arranque de servicios se documentarán cuando se disponga de ellos.
 
+## Arranque y persistencia de la base del prototipo (T002)
+
+Verificación local del 2026-12-07 con Docker Compose, proyecto `huelladata-t002`.
+Antes del arranque, inyectar `HUELLADATA_DB_PASSWORD` en el entorno del proceso
+que ejecuta Compose. Usar el mismo valor al reiniciar con el volumen existente.
+
+```powershell
+docker compose -p huelladata-t002 up -d --build --wait
+docker compose -p huelladata-t002 ps
+docker compose -p huelladata-t002 exec -T frontend npm run build
+docker compose -p huelladata-t002 restart postgres api worker frontend
+```
+
+| Comprobación ejecutada | Resultado |
+| --- | --- |
+| API `http://127.0.0.1:18000/health` y proxy del frontend `http://127.0.0.1:15173/api/health` | Ambos respondieron con PostgreSQL disponible antes y después del reinicio. |
+| Frontend `http://127.0.0.1:15173/` y compilación `npm run build` | HTTP 200 y compilación de Vite exitosa. |
+| Conexión del worker | Una sesión `huelladata-worker` en `pg_stat_activity` antes y después del reinicio. |
+| Reinicio de PostgreSQL, API, worker y frontend | Los cuatro contenedores mostraron una nueva hora de inicio. |
+| Persistencia | Se insertó una fila sintética en `t002_probe` por la conexión PostgreSQL del contenedor de API. Tras reiniciar los cuatro servicios, una nueva conexión desde ese contenedor leyó el mismo identificador y el mismo valor. |
+
+El proyecto de prueba conserva su volumen de PostgreSQL y queda disponible para
+revisión.
+
 ## Preparación de la demostración
 
 Iniciar la API y un worker con una base persistente. Cargar los tres casos de la [especificación](spec.md), una organización adicional para probar aislamiento, dos roles de prueba y la política versionada. Habilitar el fallo documental selectivo para C. Iniciar el servidor MCP con los adaptadores sintéticos, preparar el índice RAG con las dos versiones autorizadas de prueba y habilitar un modelo GenAI capaz de devolver una salida estructurada. Usar los cuerpos y estados del [contrato HTTP](contracts/api.md).
@@ -56,6 +80,15 @@ Gemini es el proveedor elegido para P3. Al inicio del trabajo, ejecutar una prue
 1. Desde el servidor, solicitar una inferencia real con la vista minimizada y sintética de B y el fragmento de política sintética. Repetir con el glosario sintético. El adaptador puede probarse con los dos contextos preparados antes de conectar el índice RAG.
 2. Verificar que se recibe una respuesta real en cada caso y que se puede validar contra el esquema interno. Cotejar recomendación o abstención con el control de publicación. Registrar solo hora, identificador de correlación, modelo efectivo, duración y resultado validado. Verificar que el navegador y los logs carecen de la clave.
 3. Con el secreto ausente, el servidor debe informar indisponibilidad del proveedor sin exponer configuración en la respuesta. Un fallo de red, credenciales o cuota queda como fallo técnico. Documentar el resultado y confirmar con el equipo el proyecto y el modelo que se usarán en la demo.
+
+### Resultado de T001 · 2026-12-07
+
+Estado abierto. El sondeo `python backend/scripts/verificar_gemini.py` devolvió
+el código 2 porque el proceso servidor carece de `GEMINI_API_KEY`. Tampoco se
+encontró un `GEMINI_MODEL` configurado. Se verificó localmente el manejo de la
+clave ausente y la validación de salidas de recomendación y abstención con datos
+controlados. Se ejecutaron cero inferencias reales y todavía no hay un modelo
+efectivo ni resultados del proveedor que registrar.
 
 ## Controles complementarios
 

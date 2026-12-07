@@ -129,3 +129,27 @@ cierra la omisión de referencias detectada en el análisis de la lista anterior
 **Aprobación del equipo (2026-12-07).** El equipo aprobó el ajuste de T012 y T014
 y autorizó el commit documental y la implementación de T001 y T002. La aprobación
 mantiene la revisión del equipo antes de T003 y del primer commit de implementación.
+
+## 2026-12-07 · Ejecución inicial de T001 y T002
+
+**Base documental aprobada.** `f8e878d99e2fcccf6269d23b8b5640c4d4a0f665`.
+
+**T001 abierta.** El sondeo detuvo la ejecución al detectar que faltaba
+`GEMINI_API_KEY` en el servidor. El modelo tampoco está configurado. Se
+comprobó el manejo de esa condición y la validación local de salidas sintéticas.
+Quedan pendientes las dos inferencias y registrar el modelo efectivo.
+
+**T002 verificada.** Se usó el proyecto aislado `huelladata-t002`, con API y
+frontend publicados solo en el equipo local. Docker Compose inició los cuatro
+servicios. El proxy y la API respondieron, el worker conectó a PostgreSQL y el
+frontend compiló. Una fila sintética conservó su valor tras el reinicio de los
+cuatro procesos. [Guía y evidencia](../../specs/001-prototipo-auditoria/quickstart.md).
+
+**Estado de revisión.** Cambios de código y configuración asistidos por IA
+presentados para revisión conjunta. Quedan para aprobación antes del primer
+commit de implementación y de T003.
+
+**Revisión previa al commit del entorno.** Se retiró el valor predeterminado de
+la contraseña de PostgreSQL de `compose.yaml`. Compose requiere
+`HUELLADATA_DB_PASSWORD` suministrada fuera de Git. El equipo aprobó registrar
+el entorno y la evidencia de T002. T001 sigue abierta por falta de acceso a Gemini.

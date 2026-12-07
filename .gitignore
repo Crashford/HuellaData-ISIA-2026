@@ -9,3 +9,6 @@ __pycache__/
 .vscode/
 *.log
 /data/private/
+node_modules/
+dist/
+*.egg-info/
