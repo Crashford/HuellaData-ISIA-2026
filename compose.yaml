@@ -1,30 +1,31 @@
 name: huelladata
 
+x-db-local:
+  nombre: &db-nombre ${HUELLADATA_DB_NAME:?Define HUELLADATA_DB_NAME en .env}
+  usuario: &db-usuario ${HUELLADATA_DB_USER:?Define HUELLADATA_DB_USER en .env}
+  contrasena: &db-contrasena ${HUELLADATA_DB_PASSWORD:?Define HUELLADATA_DB_PASSWORD en .env}
+
 x-backend: &backend
   build: ./backend
   environment: &backend-environment
     PGHOST: postgres
     PGPORT: "5432"
-    PGDATABASE: huelladata
-    PGUSER: huelladata
-    PGPASSWORD: ${HUELLADATA_DB_PASSWORD:?Configura HUELLADATA_DB_PASSWORD fuera de Git}
+    PGDATABASE: *db-nombre
+    PGUSER: *db-usuario
+    PGPASSWORD: *db-contrasena
     PGTZ: UTC
-    HUELLADATA_RETENCION_EVIDENCIAS_DIAS: ${HUELLADATA_RETENCION_EVIDENCIAS_DIAS:-}
-    HUELLADATA_RETENCION_SNAPSHOTS_DIAS: ${HUELLADATA_RETENCION_SNAPSHOTS_DIAS:-}
-    HUELLADATA_RETENCION_LOGS_DIAS: ${HUELLADATA_RETENCION_LOGS_DIAS:-}
-    HUELLADATA_RETENCION_HISTORIAL_DIAS: ${HUELLADATA_RETENCION_HISTORIAL_DIAS:-}
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: huelladata
-      POSTGRES_USER: huelladata
-      POSTGRES_PASSWORD: ${HUELLADATA_DB_PASSWORD:?Configura HUELLADATA_DB_PASSWORD fuera de Git}
+      POSTGRES_DB: *db-nombre
+      POSTGRES_USER: *db-usuario
+      POSTGRES_PASSWORD: *db-contrasena
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "huelladata", "-d", "huelladata"]
+      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 3s
       timeout: 3s
       retries: 15
@@ -36,6 +37,11 @@ services:
         condition: service_healthy
   api:
     <<: *backend
+    environment:
+      <<: *backend-environment
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
+      HUELLADATA_RETENCION_LOGS_DIAS: ${HUELLADATA_RETENCION_LOGS_DIAS:-}
     depends_on:
       migraciones:
         condition: service_completed_successfully
@@ -51,6 +57,7 @@ services:
     environment:
       <<: *backend-environment
       HUELLADATA_FUENTES_SINTETICAS: /fixtures/auditoria_abc.json
+      HUELLADATA_REINTENTOS_SEGUNDOS: ${HUELLADATA_REINTENTOS_SEGUNDOS:-15,30}
     volumes:
       - ./backend/tests/fixtures/auditoria_abc.json:/fixtures/auditoria_abc.json:ro
     depends_on:

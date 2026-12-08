@@ -294,3 +294,37 @@ de retención y la consulta F-06.
 **Aprobación del equipo (2026-12-08).** Se aprueba P1, incluidas las
 verificaciones de T011, T012 y T014–T016, y se autoriza su commit local.
 La configuración del entorno se registra en un commit separado.
+
+## 2026-12-08 · Configuración privada local con .env
+
+**Decisión del equipo.** El archivo `.env` de la raíz es la fuente privada
+para el desarrollo local. Centraliza las claves de API, tokens, usuarios,
+contraseñas y URLs privadas de conexión. Una URL que incluye credenciales se
+protege como un valor completo. Git ignora `.env` y `.env.example` registra
+los nombres con valores privados vacíos.
+
+**Justificación.** La misma configuración inicializa PostgreSQL y conecta la
+API, el worker y las migraciones. Compose entrega a cada servicio únicamente
+sus variables declaradas. La clave de Gemini llega a la API y el frontend
+recibe el destino del proxy. Al agregar una variable, identificar su servicio
+consumidor, documentar su nombre en la plantilla y dejar vacío su valor si
+es privado. Los plazos aún sin consumidor se reservan en la plantilla.
+
+**Verificación de T031.** En una copia temporal del árbol de trabajo, con un
+`.env` creado a partir de la plantilla y valores ficticios, se verificó que
+Git ignora `.env` y permite versionar la plantilla. Compose señaló cada una de
+las tres variables obligatorias de la base cuando estaba ausente o vacía
+sin imprimir los valores. El entorno arrancó con volumen nuevo y la API y
+el worker se conectaron a la base configurada. El proxy del frontend respondió
+y su proceso carecía de claves y variables de base de datos. El comando
+documentado de Gemini informó la ausencia de clave. El caso separado de modelo
+ausente identificó `GEMINI_MODEL`. Estas comprobaciones no hicieron inferencias.
+
+**Estado.** T031 verificada y ajuste pendiente de revisión antes del commit.
+T035 repetirá los controles para todas las variables vigentes desde el clon
+limpio de la revisión candidata y ejecutará el recorrido integrado.
+
+[Configuración de Compose](../../compose.yaml) · [Plantilla](../../.env.example) ·
+[Arranque local](../../README.md#arranque-local-con-docker-compose) ·
+[T031](../../specs/001-prototipo-auditoria/tasks.md#fase-1-preparación-y-acceso-temprano-a-gemini) ·
+[T035](../../specs/001-prototipo-auditoria/tasks.md#fase-6-validación-integrada-y-revisión).

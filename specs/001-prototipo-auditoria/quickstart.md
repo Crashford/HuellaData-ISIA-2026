@@ -14,8 +14,9 @@ Estos comandos verifican la línea base documental. La evidencia de P1 y el reco
 ## Arranque y persistencia de la base del prototipo (T002)
 
 Verificación local del 2026-12-07 con Docker Compose, proyecto `huelladata-t002`.
-Antes del arranque, inyectar `HUELLADATA_DB_PASSWORD` en el entorno del proceso
-que ejecuta Compose. Usar el mismo valor al reiniciar con el volumen existente.
+Para repetir el arranque, completar `HUELLADATA_DB_NAME`, `HUELLADATA_DB_USER`
+y `HUELLADATA_DB_PASSWORD` en el `.env` de la raíz según el [README](../../README.md#arranque-local-con-docker-compose).
+Conservar los valores de inicialización al reiniciar con el volumen existente.
 
 ```powershell
 docker compose -p huelladata-t002 up -d --build --wait
@@ -131,6 +132,14 @@ Consultar las decisiones humanas desde el historial del hallazgo, con actor, fec
 ## Prueba temprana de inferencia con Gemini
 
 Gemini es el proveedor elegido para P3. Al inicio del trabajo, ejecutar una prueba de acceso independiente con un proyecto autorizado por el equipo y un modelo Gemini configurado con salida estructurada. La prueba precede la implementación de P3. Inyectar `GEMINI_API_KEY` únicamente en el proceso servidor mediante su configuración de secretos. Mantener la clave fuera del frontend, las peticiones del navegador, Git, capturas y logs. [Configuración de claves](https://ai.google.dev/gemini-api/docs/api-key) · [Salidas estructuradas](https://ai.google.dev/gemini-api/docs/structured-output).
+
+Para el desarrollo local, completar `GEMINI_API_KEY` y `GEMINI_MODEL` en el
+`.env` de la raíz junto con las variables obligatorias de PostgreSQL. Desde la
+raíz, ejecutar el sondeo en el contenedor de la API.
+
+```powershell
+docker compose run --rm --no-deps --build api python scripts/verificar_gemini.py
+```
 
 1. Desde el servidor, solicitar una inferencia real con la vista minimizada y sintética de B y el fragmento de política sintética. Repetir con el glosario sintético. El adaptador puede probarse con los dos contextos preparados antes de conectar el índice RAG.
 2. Verificar que se recibe una respuesta real en cada caso y que se puede validar contra el esquema interno. Cotejar recomendación o abstención con el control de publicación. Registrar solo hora, identificador de correlación, modelo efectivo, duración y resultado validado. Verificar que el navegador y los logs carecen de la clave.
