@@ -10,7 +10,7 @@ description: "Tareas de implementación y verificación del prototipo de HuellaD
 
 Cada tarea identifica sus dependencias, resultado, rutas previstas y verificación. Las tareas nuevas conservan su número de incorporación. El orden de ejecución sigue las fases y las dependencias. `[P]` identifica tareas que pueden avanzar en paralelo dentro de su fase cuando se cumplan las dependencias indicadas.
 
-## Estado de la entrega 2 · Revisión de P1
+## Estado de la entrega 2 · Revisión de P2
 
 T002–T016 están verificadas dentro de su alcance. Pasaron las 39 pruebas del
 backend, incluidas las seis que esperaban la conexión HTTP. T011 verificó
@@ -19,9 +19,16 @@ antes y después del cierre. T014–T016 verificaron la revisión concurrente,
 el recorrido de C en navegador y cuatro cortes controlados del worker.
 [Evidencia y reproducción](quickstart.md#evidencia-de-p1--2026-12-08).
 
-T001 sigue abierta mientras falten las dos inferencias reales de Gemini.
+T017–T020 se verificaron con la auditoría A/B/C de P1. Pasaron las seis
+pruebas nuevas, las 39 regresiones del backend y el recorrido en Chrome.
+[Evidencia de P2](quickstart.md#evidencia-de-p2--2026-12-08).
+
+T001 sigue abierta. La política produjo una recomendación con cita válida en
+el reintento con diagnóstico. Falta verificar la abstención del glosario.
+[Estado del sondeo](../../docs/specs/bitacora-decisiones.md#2026-12-08--diagnóstico-http-de-t001).
 Quedan pendientes la ventana pública de idempotencia, los plazos de retención
-y el ensayo operativo de RNF-05. P2 queda pendiente de revisión del equipo.
+y el ensayo operativo de RNF-05. P2 queda pendiente de revisión del equipo
+antes de iniciar P3.
 
 
 ## Fase 1. Preparación y acceso temprano a Gemini
@@ -57,20 +64,20 @@ y el ensayo operativo de RNF-05. P2 queda pendiente de revisión del equipo.
 
 **Resultado independiente.** El snapshot íntegro de P1 reproduce estados y referencias A/B/C con las versiones congeladas, incluso con fuentes, MCP, RAG y Gemini desactivados.
 
-- [ ] T017 [P] [US2] Escribir pruebas de contrato HTTP y detección de alteraciones en `backend/tests/contract/test_reproduccion.py` tras T016. Exigir coincidencia `200`, `422` por alteración y `409` por versión ausente. Verificar `410 PAQUETE_EXPIRADO` tanto al exportar como al reproducir, con reloj controlado y archivos aún presentes. T019 implementa este control y T020 ejecuta las pruebas HTTP.
-- [ ] T018 [P] [US2] Preparar prueba de reproducción en `backend/tests/integration/test_reproduccion_p2.py` tras T016. Usar snapshot de P1 y contadores que fallen ante cualquier llamada a fuentes, MCP, RAG o Gemini. Verificar que las pruebas detecten la ausencia de P2.
-- [ ] T019 [US2] Implementar paquete, verificación y reevaluación con versiones fijadas en `backend/src/auditoria/paquete.py` y `backend/src/auditoria/reproduccion.py` tras T017 y T018. Aplicar [modelo](data-model.md) a `Snapshot.digest`, `Snapshot.esquemaVersion`, `Snapshot.expiraEn`, `Snapshot.politicaRefs`, `Snapshot.motorVersion`, `Evaluación.estado` y `Evaluación.evidenciaIds`. Comprobar, antes de exportar o reproducir, el vencimiento efectivo según `Snapshot.expiraEn` y el primer vencimiento de las evidencias requeridas. Devolver `PAQUETE_EXPIRADO` para que T020 lo traduzca a `410` y T017 lo verifique en ambas rutas sin esperar la limpieza física de T027. Rechazar alteraciones aun si se cambia el hash enviado y registrar la ejecución del motor P2.
-- [ ] T020 [US2] Habilitar exportación y reproducción en `backend/src/auditoria/rutas.py` y `frontend/src/Reproduccion.tsx` después de T019. Pasar T017/T018 y comparar el 100 % de estados y referencias A/B/C. Verificar cero llamadas a los cuatro puertos y que B conserve su estado de revisión.
+- [X] T017 [P] [US2] Escribir pruebas de contrato HTTP y detección de alteraciones en `backend/tests/contract/test_reproduccion.py` tras T016. Exigir coincidencia `200`, `422` por alteración y `409` por versión ausente. Verificar `410 PAQUETE_EXPIRADO` tanto al exportar como al reproducir, con reloj controlado y archivos aún presentes. T019 implementa este control y T020 ejecuta las pruebas HTTP.
+- [X] T018 [P] [US2] Preparar prueba de reproducción en `backend/tests/integration/test_reproduccion_p2.py` tras T016. Usar snapshot de P1 y contadores que fallen ante cualquier llamada a fuentes, MCP, RAG o Gemini. Verificar que las pruebas detecten la ausencia de P2.
+- [X] T019 [US2] Implementar paquete, verificación y reevaluación con versiones fijadas en `backend/src/auditoria/paquete.py` y `backend/src/auditoria/reproduccion.py` tras T017 y T018. Aplicar [modelo](data-model.md) a `Snapshot.digest`, `Snapshot.esquemaVersion`, `Snapshot.expiraEn`, `Snapshot.politicaRefs`, `Snapshot.motorVersion`, `Evaluación.estado` y `Evaluación.evidenciaIds`. Comprobar, antes de exportar o reproducir, el vencimiento efectivo según `Snapshot.expiraEn` y el primer vencimiento de las evidencias requeridas. Devolver `PAQUETE_EXPIRADO` para que T020 lo traduzca a `410` y T017 lo verifique en ambas rutas sin esperar la limpieza física de T027. Rechazar alteraciones aun si se cambia el hash enviado y registrar la ejecución del motor P2.
+- [X] T020 [US2] Habilitar exportación y reproducción en `backend/src/auditoria/rutas.py` y `frontend/src/Reproduccion.tsx` después de T019. Pasar T017/T018 y comparar el 100 % de estados y referencias A/B/C. Verificar cero llamadas a los cuatro puertos y que B conserve su estado de revisión.
 
 ## Fase 5. US3 · P3 · RAG y Gemini
 
 **Resultado independiente.** Para un hallazgo abierto, el sistema recupera fragmentos versionados, muestra una recomendación con soporte o una abstención y distingue un fallo técnico de ambas salidas.
 
-- [ ] T021 [P] [US3] Preparar pruebas del contrato P3 en `backend/tests/contract/test_recomendaciones.py` tras T020. Exigir `201` en `PENDIENTE` y `EN_REVISION`, `409 HALLAZGO_CERRADO` al solicitar o confirmar tras el cierre, consulta de salidas previas y `503 GENERACION_NO_DISPONIBLE` ante un fallo de API.
-- [ ] T022 [P] [US3] Confirmar con el equipo, al inicio y después de T020, las muestras sintéticas, el catálogo de acciones y los criterios de aplicabilidad de cada fragmento a la regla, finalidad y acción. **Decisión pendiente** registrar esa aprobación en `docs/specs/bitacora-decisiones.md` antes de cerrar `backend/tests/fixtures/corpus_p3.json` y los resultados esperados de `backend/tests/integration/test_recomendacion_p3.py`. Con los criterios acordados, exigir política aplicable, cita ajena o alterada y glosario con cita literal sin respaldo. Forzar la propuesta del glosario y el error de API con dobles en la prueba controlada.
-- [ ] T023 [P] [US3] Implementar recuperación RAG y eventos en `backend/src/cumplimiento/corpus.py`, `backend/src/cumplimiento/recuperacion.py` y `backend/migrations/007_corpus.sql` tras T021 y T022. Aplicar [modelo](data-model.md) a `CorpusVersion.orgId`, `CorpusVersion.version`, `Fragmento.versionDocumento`, `Fragmento.fragmentoId`, `Fragmento.localizador`, `Fragmento.textoMinimizado` y `Fragmento.hash`. Verificar recuperación de política y glosario en sus versiones y traza `RAG_RESULTADO`. Consumir las muestras, el catálogo y los criterios que el equipo apruebe en T022.
+- [X] T021 [P] [US3] Preparar pruebas del contrato P3 en `backend/tests/contract/test_recomendaciones.py` tras T020. Exigir `201` en `PENDIENTE` y `EN_REVISION`, `409 HALLAZGO_CERRADO` al solicitar o confirmar tras el cierre, consulta de salidas previas y `503 GENERACION_NO_DISPONIBLE` ante un fallo de API. Las seis pruebas se descubrieron y quedaron en rojo por la ruta pendiente de P3.
+- [ ] T022 [P] [US3] Confirmar con el equipo, al inicio y después de T020, las muestras sintéticas, el catálogo de acciones y los criterios de aplicabilidad de cada fragmento a la regla, finalidad y acción. **Decisión pendiente** aprobar el borrador de `backend/tests/fixtures/corpus_p3.json` y los resultados candidatos de `backend/tests/integration/test_recomendacion_p3.py` y registrar esa aprobación en `docs/specs/bitacora-decisiones.md`. Con los criterios acordados, exigir política aplicable, cita ajena o alterada y glosario con cita literal sin respaldo. Forzar la propuesta del glosario y el error de API con dobles en la prueba controlada.
+- [ ] T023 [P] [US3] Implementar recuperación RAG y eventos en `backend/src/cumplimiento/corpus.py`, `backend/src/cumplimiento/recuperacion.py` y `backend/migrations/008_corpus.sql` tras T021 y T022. Aplicar [modelo](data-model.md) a `CorpusVersion.orgId`, `CorpusVersion.version`, `Fragmento.versionDocumento`, `Fragmento.fragmentoId`, `Fragmento.localizador`, `Fragmento.textoMinimizado` y `Fragmento.hash`. Verificar recuperación de política y glosario en sus versiones y traza `RAG_RESULTADO`. Consumir las muestras, el catálogo y los criterios que el equipo apruebe en T022.
 - [ ] T024 [P] [US3] Integrar el adaptador Gemini en `backend/src/hallazgos/gemini.py` y `backend/pyproject.toml` tras T001, T021 y T022. Enviar contexto sintético minimizado con el esquema de salida y secreto solo en servidor. Verificar invocación real, salida estructurada y clasificación de errores de API, timeout y falta de configuración como resultados técnicos.
-- [ ] T025 [US3] Validar y publicar las salidas en `backend/src/hallazgos/recomendaciones.py` y `backend/migrations/008_recomendaciones.sql` después de T023 y T024. Aplicar [modelo](data-model.md) a `Recomendación.hallazgoId`, `Recomendación.corpusVersion`, `Recomendación.fragmentosRecuperados`, `Recomendación.modeloId`, `Recomendación.modeloVersion`, `Recomendación.estado`, `Recomendación.afirmaciones` y `Recomendación.motivoCodigo`. Verificar pertenencia, literalidad y aplicabilidad. El glosario debe producir `ABSTENCION`, `SOPORTE_INSUFICIENTE` y ninguna acción aunque la cita sea literal. Registrar `GENAI_RESULTADO` y la observación de abstención del agente. Revalidar el estado de B al guardar.
+- [ ] T025 [US3] Validar y publicar las salidas en `backend/src/hallazgos/recomendaciones.py` y `backend/migrations/009_recomendaciones.sql` después de T023 y T024. Aplicar [modelo](data-model.md) a `Recomendación.hallazgoId`, `Recomendación.corpusVersion`, `Recomendación.fragmentosRecuperados`, `Recomendación.modeloId`, `Recomendación.modeloVersion`, `Recomendación.estado`, `Recomendación.afirmaciones` y `Recomendación.motivoCodigo`. Verificar pertenencia, literalidad y aplicabilidad. El glosario debe producir `ABSTENCION`, `SOPORTE_INSUFICIENTE` y ninguna acción aunque la cita sea literal. Registrar `GENAI_RESULTADO` y la observación de abstención del agente. Revalidar el estado de B al guardar.
 - [ ] T026 [US3] Exponer y mostrar las recomendaciones en `backend/src/hallazgos/rutas.py` y `frontend/src/Hallazgos.tsx` tras T025. Pasar T021/T022, mostrar citas, abstención y fallo técnico, y preservar `POSIBLE_INCONSISTENCIA`. El auditor debe poder verificar si la pauta citada realmente respalda la acción.
 
 ## Fase 6. Validación integrada y revisión

@@ -1,17 +1,16 @@
 """Orquesta P1 en el servidor desde un trabajo y unas versiones persistidas."""
 
 from dataclasses import asdict
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
-from ..autorizaciones.historial import DecisionAutorizacion, Revocacion, VersionAutorizacion, resolver_autorizacion
-from ..cumplimiento.politicas import Excepcion, Politica, Regla
-from ..identidad.modelo import VinculoOrigen, correlacionar
+from ..identidad.modelo import VinculoOrigen
 from ..integraciones.cliente_mcp import ErrorMcp, abrir_mcp
 from ..integraciones.cobertura import AmbitoLectura, Cobertura, capturar_cobertura, cargar_cobertura
-from ..integraciones.modelo import EventoFuente, EventoTratamiento, RegistroDocumental
+from ..integraciones.modelo import EventoFuente
 from ..persistencia import transaccion
-from .motor import VERSION_MOTOR, evaluar
+from .evaluacion_snapshot import VersionNoDisponible, evaluar_snapshot
+from .motor import VERSION_MOTOR
 from .outbox import guardar_evento_dominio
 from .registro import DetallesMcp, Referencia, guardar_automatico, registrar_evento, registrar_resultado_mcp
 from .snapshot import IntegridadSnapshot, cargar_snapshot, guardar_evaluacion, sellar_snapshot
@@ -22,36 +21,6 @@ from .trabajos import (
 
 class LecturaAplazada(Exception):
     pass
-
-
-def _cobertura(documento: dict) -> Cobertura:
-    datos = documento["lectura"]
-    ambito = AmbitoLectura(
-        datos["org_id"], datos["auditoria_id"], datos["fuente_id"], datos["ambito"],
-        datetime.fromisoformat(datos["desde"]), datetime.fromisoformat(datos["hasta"]),
-    )
-    expira = documento["evidencia_expira_en"]
-    return Cobertura(
-        ambito, documento["estado"], documento["cursor_confirmado"], documento["intentos"],
-        documento["error_codigo"], tuple(documento["items"]),
-        datetime.fromisoformat(expira) if expira else None, documento["fallos_consecutivos"],
-    )
-
-
-def _politica(documento: dict) -> Politica:
-    excepciones = tuple(
-        Excepcion(
-            frozenset(e["finalidades"]), datetime.fromisoformat(e["desde"]), datetime.fromisoformat(e["hasta"]),
-            e["justificacion"], e["evidencia_id"], e["aprobado_por"],
-            datetime.fromisoformat(e["aprobada_en"]) if e["aprobada_en"] else None,
-        )
-        for e in documento["excepciones"]
-    )
-    return Politica(
-        documento["org_id"], documento["politica_id"], documento["version"],
-        datetime.fromisoformat(documento["desde"]), datetime.fromisoformat(documento["hasta"]),
-        tuple(Regla(**r) for r in documento["reglas"]), documento["precedencia_version"], excepciones,
-    )
 
 
 def _leer(trabajo: Trabajo, cliente, ambito: AmbitoLectura, pausas: tuple[float, float]) -> Cobertura:
@@ -109,50 +78,6 @@ def _capturar(trabajo: Trabajo, auditoria: dict, ruta_fuentes: Path, pausas: tup
     }
 
 
-def _autorizacion(evento: EventoTratamiento, titular: str | None, documentos: tuple[Cobertura, ...]):
-    if titular is None:
-        return DecisionAutorizacion(False, True, ())
-    versiones, revocaciones = [], []
-    for cobertura in documentos:
-        if cobertura.lectura.fuente_id != "documental" or cobertura.lectura.ambito != evento.identificador_ficticio:
-            continue
-        for item in cobertura.items:
-            r = RegistroDocumental.model_validate(item)
-            if r.tipo == "AUTORIZACION":
-                versiones.append(VersionAutorizacion(
-                    r.id, titular, 1, frozenset(r.finalidades), r.desde, r.hasta, r.evidencia.evidencia_id,
-                ))
-            elif r.tipo == "REVOCACION" and r.efectivaDesde is not None:
-                revocaciones.append(Revocacion(r.id, r.efectivaDesde, frozenset(r.finalidades), r.evidencia.evidencia_id))
-            else:
-                return DecisionAutorizacion(False, True, (r.evidencia.evidencia_id,))
-    return resolver_autorizacion(titular, evento.finalidad, evento.instante, tuple(versiones), tuple(revocaciones))
-
-
-def _evaluar_snapshot(documento: dict):
-    if documento["motorVersion"] != VERSION_MOTOR:
-        raise IntegridadSnapshot("La versión del motor del snapshot no está disponible.")
-    org_id = documento["orgId"]
-    politicas = tuple(_politica(p) for p in documento["politicas"])
-    coberturas = tuple(_cobertura(c) for c in documento["coberturas"])
-    vinculos = tuple(VinculoOrigen(**v) for v in documento["vinculos"])
-    resultados = []
-    for item in documento["eventos"]:
-        evento = EventoTratamiento.desde_fuente(org_id, EventoFuente.model_validate(item))
-        identidad = correlacionar(org_id, evento.fuente_id, evento.identificador_ficticio, vinculos)
-        autorizacion = _autorizacion(evento, identidad.titular_id, coberturas)
-        reglas = sorted({r.id_rn for politica in politicas for r in politica.reglas}) or ["RN-02"]
-        resultados.extend(
-            evaluar(documento["auditoriaId"], evento, identidad, autorizacion, coberturas, politicas, id_rn=regla)
-            for regla in reglas
-        )
-    parcial = (
-        set(documento["fuentes"]) != {"crm", "documental"}
-        or any(c.estado != "COMPLETA" for c in coberturas)
-    )
-    return resultados, parcial
-
-
 def _finalizar(trabajo: Trabajo, *, snapshot=None, resultados=(), parcial=False) -> str:
     estado = ("COMPLETADA_PARCIAL" if parcial else "COMPLETADA") if snapshot else "FALLIDA"
     with transaccion() as conexion:
@@ -192,11 +117,11 @@ def ejecutar_trabajo(trabajo: Trabajo, ruta_fuentes: Path, *, pausas=(15.0, 30.0
             snapshot = sellar_snapshot(trabajo, documento)
         if (snapshot.contenido["orgId"], snapshot.contenido["auditoriaId"]) != (trabajo.org_id, trabajo.auditoria_id):
             raise IntegridadSnapshot("El alcance del snapshot no coincide con el trabajo.")
-        resultados, parcial = _evaluar_snapshot(snapshot.contenido)
+        resultados, parcial = evaluar_snapshot(snapshot.contenido)
         return _finalizar(trabajo, snapshot=snapshot, resultados=resultados, parcial=parcial)
     except LecturaAplazada:
         return "REPROGRAMADO"
-    except (ErrorMcp, IntegridadSnapshot, ValueError):
+    except (ErrorMcp, IntegridadSnapshot, VersionNoDisponible, ValueError):
         return _finalizar(trabajo)
     except TrabajoPerdido:
         return "INTERRUMPIDO"

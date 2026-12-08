@@ -91,6 +91,41 @@ arrendamiento mediante PostgreSQL de prueba y redujo las pausas del caso C.
 Quedan pendientes las mediciones operativas de RNF-05 y la aprobación de su
 entorno y alcance.
 
+## Evidencia de P2 · 2026-12-08
+
+Se reutilizó una auditoría A/B/C de P1 ejecutada con MCP real y fuentes
+sintéticas. P2 usó las entradas, cobertura y reglas del snapshot sellado con
+el motor 1. La comparación conservó los estados y las referencias de
+evidencia y cobertura de los tres casos. La ejecución registró un solo
+`MOTOR_EJECUTADO` en P2 con la versión y la referencia de comparación.
+Se bloquearon las lecturas de fuentes, MCP y salidas de red de la prueba.
+También se ejecutó con los módulos de RAG y Gemini indisponibles. El hallazgo
+B siguió `EN_REVISION` y su historial se mantuvo íntegro.
+
+| Comprobación HTTP | Resultado observado |
+| --- | --- |
+| Paquete íntegro de la auditoría | `200`, `coincide: true`. A quedó `SIN_HALLAZGO`, B `POSIBLE_INCONSISTENCIA` y C `INDETERMINADO`. |
+| Contenido modificado y digest recalculado por el cliente | `422 PAQUETE_ALTERADO`. También se rechazaron IDs y esquemas distintos de los retenidos. |
+| Versión original requerida indisponible | `409 VERSION_NO_DISPONIBLE` para un registro histórico íntegro cuya versión no se puede ejecutar. |
+| Exportación y reproducción en el instante de vencimiento | `410 PAQUETE_EXPIRADO`, con el snapshot y la evidencia aún guardados. Se comprobó el vencimiento del snapshot y el vencimiento anterior de una evidencia, con reloj controlado. |
+| Original con referencias distintas | `200`, `coincide: false`, y las referencias originales permanecieron intactas. |
+
+Pasaron **45 pruebas de backend**, incluidas las 39 regresiones de P1 y
+las seis pruebas nuevas de P2. Para repetir la comprobación HTTP y de
+integración, ejecutar desde `backend/` con PostgreSQL de prueba:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+En la aplicación, conservar B abierto y usar **Exportar paquete JSON** y
+**Reproducir paquete exportado** desde la auditoría finalizada. Cotejar ambas
+columnas de la comparación y la entrada P2 en la traza. Revisar que B conserva
+estado e historial antes de seguir al recorrido integrado. El ensayo en
+Chrome comprobó la descarga del JSON, las tres filas idénticas con sus
+referencias y el historial de B abierto tras la reproducción. Vite compiló
+el frontend.
+
 ## Preparación de la demostración
 
 Iniciar la API y un worker con una base persistente. Cargar los tres casos de la [especificación](spec.md), una organización adicional para probar aislamiento, dos roles de prueba y la política versionada. Habilitar el fallo documental selectivo para C. Iniciar el servidor MCP con los adaptadores sintéticos, preparar el índice RAG con las dos versiones autorizadas de prueba y habilitar un modelo GenAI capaz de devolver una salida estructurada. Usar los cuerpos y estados del [contrato HTTP](contracts/api.md).
@@ -141,6 +176,20 @@ raíz, ejecutar el sondeo en el contenedor de la API.
 docker compose run --rm --no-deps --build api python scripts/verificar_gemini.py
 ```
 
+Para conservar el diagnóstico HTTP en la raíz al retirar el contenedor,
+montar solo el archivo de log. Cada error agrega un registro JSON con los
+encabezados de respuesta y el cuerpo después de enmascarar secretos. El log
+queda ignorado por Git.
+
+```powershell
+$diagnostico = Join-Path (Get-Location) 'gemini-t001.local.log'
+git check-ignore -v -- gemini-t001.local.log
+if (-not (Test-Path -LiteralPath $diagnostico)) {
+    New-Item -ItemType File -Path $diagnostico | Out-Null
+}
+docker compose run --rm --no-deps --build -v "${diagnostico}:/app/gemini-t001.local.log" api python scripts/verificar_gemini.py
+```
+
 1. Desde el servidor, solicitar una inferencia real con la vista minimizada y sintética de B y el fragmento de política sintética. Repetir con el glosario sintético. El adaptador puede probarse con los dos contextos preparados antes de conectar el índice RAG.
 2. Verificar que se recibe una respuesta real en cada caso y que se puede validar contra el esquema interno. Cotejar recomendación o abstención con el control de publicación. Registrar solo hora, identificador de correlación, modelo efectivo, duración y resultado validado. Verificar que el navegador y los logs carecen de la clave.
 3. Con el secreto ausente, el servidor debe informar indisponibilidad del proveedor sin exponer configuración en la respuesta. Un fallo de red, credenciales o cuota queda como fallo técnico. Documentar el resultado y confirmar con el equipo el proyecto y el modelo que se usarán en la demo.
@@ -153,6 +202,19 @@ encontró un `GEMINI_MODEL` configurado. Se verificó localmente el manejo de la
 clave ausente y la validación de salidas de recomendación y abstención con datos
 controlados. Se ejecutaron cero inferencias reales y todavía no hay un modelo
 efectivo ni resultados del proveedor que registrar.
+
+### Reintento de T001 por Compose · 2026-12-08
+
+Se ejecutó el comando de esta guía con la configuración del `.env` privado.
+La primera ejecución y el reintento devolvieron código de salida `1`.
+
+| Caso sintético | Resultado en ambos intentos |
+| --- | --- |
+| Política con pauta aplicable | `HTTP 503`. No se recibió una recomendación que permitiera verificar la cita. |
+| Glosario sin pauta aplicable | `HTTP 503`. No se recibió una abstención por respaldo insuficiente. |
+
+El sondeo no obtuvo un modelo efectivo. T001 sigue abierta. La evidencia
+del sondeo conserva solo los casos y sus códigos de error.
 
 ## Controles complementarios
 

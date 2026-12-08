@@ -1,0 +1,59 @@
+{
+  "estadoRevision": "PENDIENTE_APROBACION",
+  "contexto": {
+    "eventoId": "EV-SIM-002",
+    "idRN": "RN-02",
+    "finalidad": "PUBLICIDAD",
+    "motivoCodigo": "AUTORIZACION_NO_APLICABLE"
+  },
+  "catalogoAcciones": [
+    {
+      "codigoAccion": "VERIFICAR_AUTORIZACION_PUBLICIDAD",
+      "texto": "Verificar si existe una autorización vigente para la finalidad publicitaria del envío."
+    }
+  ],
+  "versiones": [
+    {
+      "orgId": "ORG-SIM",
+      "corpusId": "CORPUS-SIM",
+      "version": "1",
+      "corpusVersion": "CORPUS-SIM@1",
+      "fragmentos": [
+        {
+          "documentoId": "POL-SIM-01",
+          "versionDocumento": "1",
+          "fragmentoId": "POL-SIM-01@1#publicidad",
+          "localizador": "publicidad",
+          "textoMinimizado": "Antes de decidir la acción correctiva por un envío publicitario, compruebe que exista una autorización vigente para publicidad.",
+          "hash": "03acdee00b0d4659ea432bf76758e615d5582410da3dee56c8d71de62920aba4",
+          "tipo": "POLITICA",
+          "aplicabilidad": [
+            {
+              "idRN": "RN-02",
+              "finalidad": "PUBLICIDAD",
+              "codigoAccion": "VERIFICAR_AUTORIZACION_PUBLICIDAD"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "orgId": "ORG-SIM",
+      "corpusId": "CORPUS-SIM",
+      "version": "2",
+      "corpusVersion": "CORPUS-SIM@2",
+      "fragmentos": [
+        {
+          "documentoId": "GLO-SIM-01",
+          "versionDocumento": "1",
+          "fragmentoId": "GLO-SIM-01@1#publicidad",
+          "localizador": "publicidad",
+          "textoMinimizado": "Publicidad: comunicación cuyo propósito es promocionar productos o servicios.",
+          "hash": "caa61cc0f666b6d30a074e3712943ca0274cdbd1e55252ec3b1fdc44f88f9b78",
+          "tipo": "GLOSARIO",
+          "aplicabilidad": []
+        }
+      ]
+    }
+  ]
+}

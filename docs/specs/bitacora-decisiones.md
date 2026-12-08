@@ -328,3 +328,59 @@ limpio de la revisión candidata y ejecutará el recorrido integrado.
 [Arranque local](../../README.md#arranque-local-con-docker-compose) ·
 [T031](../../specs/001-prototipo-auditoria/tasks.md#fase-1-preparación-y-acceso-temprano-a-gemini) ·
 [T035](../../specs/001-prototipo-auditoria/tasks.md#fase-6-validación-integrada-y-revisión).
+
+## 2026-12-08 · Exportación y reproducción de P2
+
+**Base aprobada.** P1 quedó en `913878780119cabe28b9d43e35d0286be9d5a0e5`.
+La configuración privada quedó separada en `d9a4640bd3114d980d90b60ab8bead7f5b7366c9`.
+
+| Decisión | Justificación y comprobación |
+| --- | --- |
+| El agente P1 y la reproducción P2 comparten el evaluador determinista de entradas selladas. La API confirma las versiones retenidas y coteja el digest del paquete con el sello del servidor. | A/B/C conservaron estado y referencias. Un paquete con contenido alterado y digest recalculado por el cliente devolvió `422`. Una versión requerida indisponible devolvió `409`. [Contrato HTTP](../../specs/001-prototipo-auditoria/contracts/api.md) · [Pruebas HTTP](../../backend/tests/contract/test_reproduccion.py). |
+| La ventana del paquete termina con el primer vencimiento aplicable del snapshot o de la evidencia requerida. La API consume los plazos configurados desde el entorno y conserva los plazos explícitos retenidos. | Con reloj controlado, exportar y reproducir devolvieron `410` al vencer aunque los datos seguían guardados. Los plazos definitivos y la limpieza física corresponden a T027. [Cálculo de vigencia](../../backend/src/auditoria/paquete.py) · [Configuración](../../compose.yaml). |
+| La comparación se guarda con un evento operativo P2 propio. Las evaluaciones de P1 y las revisiones humanas se consultan sin modificarlas. | Los guardas de la prueba impidieron llamadas externas y el único evento P2 fue `MOTOR_EJECUTADO`. En Chrome, la descarga, las referencias A/B/C y el historial idéntico de B abierto se verificaron en una sola auditoría. [Prueba integrada P2](../../backend/tests/integration/test_reproduccion_p2.py) · [Evidencia](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-p2--2026-12-08). |
+
+**Estado.** 45 pruebas de backend aprobadas, incluidas las 39 regresiones de
+P1. La migración `007_reproducciones` ocupa el siguiente número disponible.
+Se ajustaron en el plan de tareas los nombres previstos de las dos migraciones
+posteriores. P2 queda pendiente de revisión del equipo y de commit. T001
+sigue abierta y F-06 pendiente de consulta.
+
+## 2026-12-08 · Sondeo de Gemini y preparación del contrato y corpus P3
+
+**P2.** La bitácora sigue indicando revisión pendiente. La aprobación y el
+commit del bloque quedan pendientes de confirmación del equipo.
+
+| Asunto | Resultado y estado de revisión |
+| --- | --- |
+| T001 · Acceso real a Gemini | Se utilizó el comando de Compose con la configuración privada. El sondeo y el reintento devolvieron `HTTP 503` para política y glosario. No hubo modelo efectivo ni salidas válidas para verificar. T001 sigue abierta. [Evidencia](../../specs/001-prototipo-auditoria/quickstart.md#reintento-de-t001-por-compose--2026-12-08). |
+| T021 · Contrato para revisión | Las seis pruebas de contrato quedaron en rojo por `404` de la ruta pendiente. Cubren apertura, cierre concurrente, consulta histórica y fallo técnico distinto de abstención. Los dobles se limitan a las fronteras propuestas de recuperación e inferencia. [Contrato de prueba](../../backend/tests/contract/test_recomendaciones.py). |
+| T022 · Muestras, catálogo y aplicabilidad | El borrador propone un fragmento de política aplicable a la combinación `RN-02` + `PUBLICIDAD` + `VERIFICAR_AUTORIZACION_PUBLICIDAD`, y un glosario del mismo tema sin pautas ni acciones habilitadas. Se verificaron las huellas, el alcance de las etiquetas y la presencia del catálogo. El equipo aún debe confirmar los textos, el código y texto de la acción, y los criterios candidatos. Los ensayos de cita ajena o alterada y propuesta con cita literal del glosario quedan en rojo mientras falte P3. [Corpus preliminar](../../backend/tests/fixtures/corpus_p3.json) · [Pruebas de citas](../../backend/tests/integration/test_recomendacion_p3.py). |
+
+**Estado.** Borrador y comprobaciones locales pendientes de revisión conjunta
+y commit. T023 sigue pendiente.
+
+## 2026-12-08 · Diagnóstico HTTP de T001
+
+Se repitió el sondeo con `gemini-3.8-flash` y los mismos casos sintéticos.
+Gemini devolvió `503 UNAVAILABLE` para la política y atribuyó el error a un
+pico temporal de demanda del modelo. En el reintento, la política produjo una
+recomendación con cita literal válida. El glosario quedó sin una respuesta
+HTTP de error registrable y sin abstención válida. T001 sigue abierta.
+
+El diagnóstico HTTP redactado se guardó en `gemini-t001.local.log`. Se
+verificó su exclusión con `git check-ignore` y se comprobaron con datos
+sintéticos la conservación de JSON, encabezados y HTML y el enmascarado de
+secretos. [Comando de diagnóstico](../../specs/001-prototipo-auditoria/quickstart.md#prueba-temprana-de-inferencia-con-gemini).
+
+## 2026-12-08 · Avance para continuar desde otro equipo
+
+El equipo solicitó guardar y publicar el avance de `entregable-2`. El registro
+incluye P2 verificada, las pruebas de contrato preparadas en T021, el borrador
+de corpus de T022 y el diagnóstico sanitizado del sondeo. P2 y el borrador de
+T022 conservan su revisión pendiente. T001 sigue abierta por la abstención
+del glosario y T023 queda pendiente. El archivo privado de configuración y
+el diagnóstico HTTP local están excluidos de Git.
+
+[Estado de tareas](../../specs/001-prototipo-auditoria/tasks.md) ·
+[Evidencia de P2](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-p2--2026-12-08).

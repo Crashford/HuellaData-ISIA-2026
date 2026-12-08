@@ -1,4 +1,4 @@
-"""Registro operativo estructurado de P1, separado de la revisión humana."""
+"""Registro operativo de auditoría, separado de la revisión humana."""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -15,7 +15,7 @@ from .trabajos import Trabajo, bloquear_trabajo
 
 @dataclass(frozen=True)
 class Referencia:
-    tipo: Literal["COBERTURA", "SNAPSHOT", "EVALUACION"]
+    tipo: Literal["COBERTURA", "SNAPSHOT", "EVALUACION", "REPRODUCCION"]
     id: UUID
 
 
@@ -66,12 +66,12 @@ def _validar_referencia(conexion, trabajo: Trabajo, referencia: Referencia) -> N
 
 
 def _guardar(
-    conexion, trabajo: Trabajo, tipo: str, estado: str, origen: str, *,
+    conexion, org_id: str, auditoria_id: str, ejecucion_id: UUID, tipo: str, estado: str, origen: str, *,
     hecho: str, codigo: str | None = None, referencia: Referencia | None = None,
-    detalles: dict | None = None,
+    detalles: dict | None = None, etapa: Literal["P1", "P2"] = "P1",
 ) -> Acuse:
-    alcance = (trabajo.org_id, trabajo.auditoria_id)
-    identidad = (trabajo.ejecucion_id, tipo, origen, hecho)
+    alcance = (org_id, auditoria_id)
+    identidad = (ejecucion_id, tipo, origen, hecho)
     repetido = conexion.execute(
         """
         SELECT evento_id, fecha_hora, secuencia FROM eventos_ejecucion
@@ -91,12 +91,12 @@ def _guardar(
             org_id, auditoria_id, etapa, ejecucion_id, tipo_evento, origen, hecho, estado,
             secuencia, codigo_motivo, referencia_interna, detalles
         )
-        VALUES (%s, %s, 'P1', %s, %s, %s, %s, %s,
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s,
             (SELECT coalesce(max(secuencia), 0) + 1 FROM eventos_ejecucion
              WHERE org_id = %s AND auditoria_id = %s), %s, %s, %s)
         RETURNING evento_id, fecha_hora, secuencia
         """,
-        (*alcance, *identidad, estado, *alcance, codigo, referencia_json, Jsonb(detalles or {})),
+        (*alcance, etapa, *identidad, estado, *alcance, codigo, referencia_json, Jsonb(detalles or {})),
     ).fetchone()
     return Acuse(*fila)
 
@@ -131,8 +131,10 @@ def guardar_automatico(
         detalles = mcp.model_dump(mode="json", exclude_none=True)
     elif version_motor is not None:
         detalles = {"versionMotor": version_motor}
-    return _guardar(conexion, trabajo, tipo, estado, "BACKEND", hecho=hecho,
-                    referencia=referencia, detalles=detalles)
+    return _guardar(
+        conexion, trabajo.org_id, trabajo.auditoria_id, trabajo.ejecucion_id, tipo, estado, "BACKEND",
+        hecho=hecho, referencia=referencia, detalles=detalles,
+    )
 
 
 def registrar_evento(
@@ -155,7 +157,8 @@ def registrar_evento(
             raise ValueError("La referencia no identifica un fallo de cobertura.")
         agotado = tipo_evento == "REINTENTOS_AGOTADOS"
         return _guardar(
-            conexion, trabajo, tipo_evento, "AGOTADO" if agotado else "PARCIAL",
+            conexion, trabajo.org_id, trabajo.auditoria_id, trabajo.ejecucion_id,
+            tipo_evento, "AGOTADO" if agotado else "PARCIAL",
             "AGENTE", hecho=str(referencia_interna.id),
             codigo="LIMITE_REINTENTOS" if agotado else fila[1], referencia=referencia_interna,
         )
@@ -165,6 +168,17 @@ def registrar_resultado_mcp(trabajo: Trabajo, estado: str, detalles: DetallesMcp
     with transaccion() as conexion:
         bloquear_trabajo(conexion, trabajo)
         return guardar_automatico(conexion, trabajo, "MCP_RESULTADO", estado, mcp=detalles)
+
+
+def registrar_motor_reproducido(
+    conexion, org_id: str, auditoria_id: str, reproduccion_id: UUID, version_motor: str,
+) -> Acuse:
+    """Escribe tras guardar la comparación mientras se mantiene el bloqueo de la auditoría."""
+    return _guardar(
+        conexion, org_id, auditoria_id, reproduccion_id, "MOTOR_EJECUTADO", "OK", "BACKEND",
+        hecho=str(reproduccion_id), referencia=Referencia("REPRODUCCION", reproduccion_id),
+        detalles={"versionMotor": version_motor}, etapa="P2",
+    )
 
 
 def listar_eventos(

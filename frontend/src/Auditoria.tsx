@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api, paginas } from "./cliente";
 import { Hallazgos } from "./Hallazgos";
+import { Reproduccion } from "./Reproduccion";
 
 const activas = new Set(["PENDIENTE", "EN_CURSO"]);
 
@@ -90,12 +91,16 @@ function Trazas({ eventos, error }) {
         {eventos.map(evento => (
           <li key={evento.evento_id} value={evento.secuencia}>
             <strong>{evento.tipo_evento} · {evento.estado}</strong>
-            <div>{evento.origen} · {evento.fecha_hora}</div>
+            <div>{evento.etapa} · {evento.origen} · {evento.fecha_hora}</div>
             {evento.detalles.metodo && (
               <div>
                 {evento.detalles.metodo} {evento.detalles.herramienta} · MCP {evento.detalles.versionProtocolo}
                 <br />Sesión {evento.detalles.sesionId} · llamada {evento.detalles.solicitudId}
               </div>
+            )}
+            {evento.detalles.versionMotor && <div>Motor v{evento.detalles.versionMotor}</div>}
+            {evento.referencia_interna?.tipo === "REPRODUCCION" && (
+              <div>Comparación <code>{evento.referencia_interna.id}</code></div>
             )}
             {evento.codigo_motivo && <div>{evento.codigo_motivo}</div>}
             {evento.referencia_interna?.tipo === "COBERTURA" && (
@@ -210,6 +215,10 @@ export function Auditoria({ token }) {
             <span>{consulta.auditoria.politicaRefs.map(p => `${p.id}@${p.version}`).join(", ")}</span>
           </div>
           <Resultados evaluaciones={consulta.evaluaciones} />
+          {["COMPLETADA", "COMPLETADA_PARCIAL"].includes(consulta.auditoria.estado) && (
+            <Reproduccion key={consulta.auditoria.auditoriaId} auditoriaId={consulta.auditoria.auditoriaId}
+              token={token} actualizar={() => setRecarga(valor => valor + 1)} />
+          )}
           <Trazas {...consulta.trazas} />
           <Cobertura cobertura={consulta.auditoria.cobertura} />
           <Hallazgos token={token} hallazgos={consulta.hallazgos} evaluaciones={consulta.evaluaciones}

@@ -1,4 +1,4 @@
-"""Contrato HTTP de solicitud, resultados y trazas de P1."""
+"""Contrato HTTP de auditoría y reproducción."""
 
 from typing import Annotated, Literal
 
@@ -9,7 +9,9 @@ from ..configuracion import Categoria, PlazoPendiente, Retencion, en_utc
 from ..paginacion import Paginacion
 from ..persistencia import transaccion
 from ..seguridad import Auditor, ErrorAcceso, recurso_en_organizacion
+from .paquete import Paquete, cargar_paquete
 from .registro import listar_eventos
+from .reproduccion import reproducir
 from .snapshot import listar_evaluaciones
 from .trabajos import aceptar_auditoria, cargar_auditoria
 
@@ -113,3 +115,15 @@ def trazas(
         auditor.org_id, auditoria_id, etapa=etapa, origen=origen, limite=pagina.limite + 1, desde=pagina.desde,
     )
     return pagina.respuesta("eventos", filas)
+
+
+@router.get("/{auditoria_id}/paquete")
+def exportar(auditoria_id: str, auditor: Auditor, respuesta: Response) -> Paquete:
+    _, paquete = cargar_paquete(auditor, auditoria_id)
+    respuesta.headers["Cache-Control"] = "no-store"
+    return paquete
+
+
+@router.post("/{auditoria_id}/reproducciones")
+def ejecutar_reproduccion(auditoria_id: str, datos: dict, auditor: Auditor) -> dict:
+    return reproducir(auditor, auditoria_id, datos)

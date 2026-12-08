@@ -84,7 +84,7 @@ def cargar_auditoria(org_id: str, auditoria_id: str):
     with transaccion() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             """
-            SELECT org_id, auditoria_id, desde, hasta, fuentes, estado, politicas, motor_version
+            SELECT org_id, auditoria_id, desde, hasta, fuentes, estado, politicas, motor_version, terminada_en
             FROM auditorias WHERE org_id = %s AND auditoria_id = %s
             """,
             (org_id, auditoria_id),
