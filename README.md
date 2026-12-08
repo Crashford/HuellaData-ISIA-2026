@@ -1,5 +1,5 @@
 # HuellaData — Auditor inteligente de tratamiento de datos personales
-Proyecto ISIA 2026-II · Grupo 6 · Entrega 2 en desarrollo
+Proyecto ISIA 2026-II · Grupo 6 · Entrega 2 completada
 
 HuellaData audita retrospectivamente operaciones de tratamiento de datos personales. Contrasta evidencia de sistemas empresariales con las autorizaciones aplicables y presenta hallazgos explicables para revisión humana. El prototipo local usa fuentes y políticas sintéticas.
 
@@ -49,7 +49,7 @@ En Bash, usa `cd HuellaData-ISIA-2026` y `cp .env.example .env` para los dos úl
 | `HUELLADATA_DB_NAME` y `HUELLADATA_DB_USER` | Obligatorios. Para una base local nueva, puedes usar `huelladata` en ambos. |
 | `HUELLADATA_DB_PASSWORD` | Obligatoria. Elige una contraseña local propia. |
 | `HUELLADATA_API_PORT` y `HUELLADATA_FRONTEND_PORT` | La plantilla usa `18000` y `5173`. Cámbialos si ya están ocupados. |
-| `GEMINI_API_KEY` y `GEMINI_MODEL` | Complétalos para hacer inferencias reales. Usa el ID de API del modelo. |
+| `GEMINI_API_KEY` y `GEMINI_MODEL` | Complétalos para hacer inferencias reales en P3 y T001 (modelo verificado: `gemini-3.5-flash-lite`). |
 
 PostgreSQL inicializa un volumen nuevo con las tres variables de base. La API, el worker y las migraciones usan esos mismos valores. Con un volumen existente, usa los valores con los que se inicializó o actualiza las credenciales en PostgreSQL antes de cambiar la configuración.
 
@@ -59,7 +59,7 @@ Ejecuta Compose desde la raíz. Las variables exportadas en la terminal tienen p
 
 ### 2. Compilar, ejecutar y comprobar
 
-Valida la configuración y levanta los servicios desde la raíz:
+El arranque completo está definido en [`compose.yaml`](compose.yaml) (estándar Docker Compose v2) usando las variables de `.env` (creado desde [`.env.example`](.env.example)). Valida la configuración y levanta los servicios desde la raíz:
 
 ```powershell
 docker compose config --quiet
@@ -85,7 +85,16 @@ print(crear_sesion(Sesion("auditor-demo-p1", "ORG-SIM", "AUDITOR"), datetime.now
 
 Solicita una auditoría con el intervalo que viene seleccionado y espera `COMPLETADA_PARCIAL`. A debe quedar `SIN_HALLAZGO`, B `POSIBLE_INCONSISTENCIA` y C `INDETERMINADO`. Desde la traza, abre la observación de cobertura parcial y coteja su referencia con la evaluación de C. Para P2, exporta el paquete JSON y reprodúcelo desde la misma auditoría. Si vas a usar B para P3, déjalo abierto hasta finalizar la revisión de la recomendación. [Guía de validación y evidencia](specs/001-prototipo-auditoria/quickstart.md)
 
-### Probar Gemini
+### Probar P3 (RAG y Gemini) en la aplicación
+
+Con `GEMINI_API_KEY` y `GEMINI_MODEL` configurados en `.env` y el hallazgo B aún abierto (`PENDIENTE` o `EN_REVISION`):
+
+1. En **Hallazgos y revisión humana**, selecciona `CORPUS-SIM@1 · Política aplicable` y pulsa **Solicitar recomendación**. Debe devolver `RECOMENDADA` con la acción `VERIFICAR_AUTORIZACION_PUBLICIDAD` y una cita literal de `POL-SIM-01@1#publicidad`.
+2. Selecciona `CORPUS-SIM@2 · Glosario sin pauta` y vuelve a solicitar. Debe devolver `ABSTENCION` con motivo `SOPORTE_INSUFICIENTE` y sin acciones recomendadas.
+3. Revisa en **Traza de ejecución** los eventos P3 (`RAG_RESULTADO`, `GENAI_RESULTADO` y `ABSTENCION_EVIDENCIA_INSUFICIENTE`).
+4. Finalmente cierra B con motivo y evidencia; comprueba que el historial y las recomendaciones previas se conservan.
+
+### Probar Gemini (sondeo aislado T001)
 
 Completa `GEMINI_API_KEY` y `GEMINI_MODEL` en `.env` y ejecuta el sondeo de T001. La clave es opcional para arrancar y probar P1 y P2.
 
