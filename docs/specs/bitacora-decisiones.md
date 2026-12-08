@@ -432,3 +432,7 @@ el diagnóstico HTTP local están excluidos de Git.
 - **T033**: Creada [skills/verificar-trazabilidad/SKILL.md](../../skills/verificar-trazabilidad/SKILL.md) y ejecutada sobre `RF-08` con evidencia en [skills/evidencia/verificar-trazabilidad.md](../../skills/evidencia/verificar-trazabilidad.md).
 - **T034**: Creada [skills/analizar-cobertura-auditoria/SKILL.md](../../skills/analizar-cobertura-auditoria/SKILL.md) y ejecutada sobre el caso C (`EV-SIM-003` / `T-SIM-003`) con evidencia en [skills/evidencia/analizar-cobertura-auditoria.md](../../skills/evidencia/analizar-cobertura-auditoria.md).
 - **T030**: Verificada la bitácora completa y ejecutados `python tools/check_specs.py` y `python -m unittest discover -s tests -v` (`6/6 OK`).
+
+## 2026-12-08 · Reproducibilidad desde clon limpio (T035)
+
+**Verificación.** Clon limpio de la revisión candidata `7c825f09aad23dd2251c20c5b43089256cf18de4` levantado con volumen nuevo siguiendo únicamente `README.md`, `.env.example` y `compose.yaml`. Aprobaron el control de `.env` ignorado, el aislamiento de secretos en `frontend`, `/health`, `check_specs.py`, `tests/` (`6/6`), `vite build` y la prueba E2E **T029** (`8.349s`) con `gemini-3.5-flash-lite`. [Evidencia T035](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-reproducibilidad-desde-clon-limpio-t035--2026-12-08).

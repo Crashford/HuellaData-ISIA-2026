@@ -276,6 +276,19 @@ desde el contenedor `api` (`1 test in 21.366s · OK`):
    `409 HALLAZGO_CERRADO` con cero invocaciones RAG/Gemini, y se conservaron
    ambas salidas previas y la evaluación original de B.
 
+## Evidencia de reproducibilidad desde clon limpio (T035) · 2026-12-08
+
+- **Revisión candidata clonada**: `7c825f09aad23dd2251c20c5b43089256cf18de4` (rama `entregable-2-aj`).
+- **Entorno**: clon temporal aislado (`huelladata-t035`) con volumen PostgreSQL nuevo, `.env` creado desde `.env.example` e ignorado por Git (`git check-ignore -q .env` → OK).
+- **Resultados verificados**:
+  - `docker compose config --quiet` y `docker compose up --build -d --wait` → 4 servicios saludables y migraciones `001`–`010` aplicadas.
+  - Salud de API → `{"status":"ok","database":"ok"}`; frontend → HTTP `200`.
+  - Aislamiento de secretos → contenedor `frontend` sin `GEMINI_API_KEY` ni `PGPASSWORD` (`CLEAN`); clave entregada solo a `api`.
+  - Validación documental → `python tools/check_specs.py` OK y `tests/` `6/6 OK` (`0.361s`).
+  - Frontend → `npm run build` exitoso (`4.93s`).
+  - Demo integrada **T029** con Gemini real (`gemini-3.5-flash-lite`) → `1 test in 8.349s · OK`.
+  - Enlaces a evidencia de skills comprobados: [`skills/evidencia/verificar-trazabilidad.md`](../../skills/evidencia/verificar-trazabilidad.md) y [`skills/evidencia/analizar-cobertura-auditoria.md`](../../skills/evidencia/analizar-cobertura-auditoria.md).
+
 ## Controles complementarios
 
 1. En ejecuciones separadas, detener el worker después de confirmar la solicitud, durante lecturas paginadas, después de sellar el snapshot y después de confirmar resultados antes del acuse. Reiniciar con la misma base. Comprobar que cada trabajo confirmado conserva su ID, que usa la última generación y que se materializa un solo resultado por evento/regla y un solo hallazgo correspondiente. Medir recuperación y alcance de fallos por separado.
