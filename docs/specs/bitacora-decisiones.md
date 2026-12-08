@@ -384,3 +384,31 @@ el diagnóstico HTTP local están excluidos de Git.
 
 [Estado de tareas](../../specs/001-prototipo-auditoria/tasks.md) ·
 [Evidencia de P2](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-p2--2026-12-08).
+
+## 2026-12-08 · Verificación de T001 con gemini-3.5-flash-lite
+
+**Decisión.** Se probó `gemini-3.5-flash` (que devolvió `HTTP 503` en ambos casos) y se seleccionó `gemini-3.5-flash-lite` en `.env` local para completar el sondeo de acceso a Gemini.
+
+**Comprobación ejecutada.** Desde `docker compose run --rm --no-deps api python scripts/verificar_gemini.py` con `GEMINI_API_KEY` entregada exclusivamente al contenedor `api`:
+- `politica` (`POL-SIM-01`): `RECOMENDADA` con cita literal válida (`1245 ms`).
+- `glosario` (`GLO-SIM-01`): `ABSTENCION` por respaldo insuficiente (`4640 ms`).
+
+**Estado.** T001 queda verificada y habilita T024. Se mantiene `.env` ignorado por Git (`git check-ignore`). P2 y el borrador de corpus de T022 quedan listos para revisión y aprobación antes de implementar T023–T026.
+
+[Evidencia de T001](../../specs/001-prototipo-auditoria/quickstart.md#verificación-de-t001-con-gemini-35-flash-lite--2026-12-08) ·
+[Estado de tareas](../../specs/001-prototipo-auditoria/tasks.md).
+
+## 2026-12-08 · Aprobación de P2 y del corpus P3 (T022)
+
+**Aprobación del equipo.** Se aprueba **P2 · Exportación y reproducción** (T017–T020) y el corpus sintético de **T022** ([corpus_p3.json](../../backend/tests/fixtures/corpus_p3.json)) junto con el catálogo de acciones (`VERIFICAR_AUTORIZACION_PUBLICIDAD`), los criterios de aplicabilidad (`POL-SIM-01@1#publicidad` aplicable a `RN-02` + `PUBLICIDAD` + `VERIFICAR_AUTORIZACION_PUBLICIDAD`; `GLO-SIM-01@1#publicidad` sin pauta aplicable) y los resultados esperados en [test_recomendacion_p3.py](../../backend/tests/integration/test_recomendacion_p3.py). Se habilita el inicio de T023–T026.
+
+## 2026-12-08 · Implementación y verificación de P3 (T023–T026)
+
+| Decisión | Justificación y comprobación |
+| --- | --- |
+| Corpus versionado en PostgreSQL (`008_corpus.sql`) con verificación de huella SHA-256 y aislamiento por organización y versión (`CORPUS-SIM@1` y `CORPUS-SIM@2`). | `recuperar_fragmentos` devuelve `422 CORPUS_NO_DISPONIBLE` ante versiones inexistentes o de otra organización y emite `RAG_RESULTADO` sin textos completos. [corpus.py](../../backend/src/cumplimiento/corpus.py) · [recuperacion.py](../../backend/src/cumplimiento/recuperacion.py). |
+| Adaptador servidor de Gemini con `urllib.request`, `responseSchema` y clave exclusiva en `GEMINI_API_KEY`. | Errores de configuración, HTTP, timeout o formato se clasifican en `ErrorGeneracion` y se devuelven como `503 GENERACION_NO_DISPONIBLE` sin publicar abstención ni exponer secretos. [gemini.py](../../backend/src/hallazgos/gemini.py). |
+| Validación en dos fases (pertenencia/literalidad → `CITAS_INVALIDAS`; catálogo/aplicabilidad → `SOPORTE_INSUFICIENTE`) y revalidación transaccional `FOR UPDATE` del hallazgo antes de persistir (`009_recomendaciones.sql`). | Un cierre concurrente durante la inferencia devuelve `409 HALLAZGO_CERRADO` y descarta la salida. La abstención por soporte insuficiente registra `ABSTENCION_EVIDENCIA_INSUFICIENTE` del agente. [recomendaciones.py](../../backend/src/hallazgos/recomendaciones.py). |
+| Endpoints `POST/GET /hallazgos/{id}/recomendaciones` y vista integrada en `Hallazgos.tsx`. | Permite solicitar recomendaciones para `CORPUS-SIM@1` y `CORPUS-SIM@2`, inspeccionar citas, abstención y errores técnicos, y consultar el historial paginado incluso tras el cierre. [rutas.py](../../backend/src/hallazgos/rutas.py) · [Hallazgos.tsx](../../frontend/src/Hallazgos.tsx). |
+
+**Verificación.** 59/59 pruebas de backend aprobadas, compilación Vite exitosa y ensayo en vivo contra `gemini-3.5-flash-lite` con `RECOMENDADA` (`CORPUS-SIM@1`), `ABSTENCION` (`CORPUS-SIM@2`) y las cinco trazas P3 esperadas. [Evidencia de P3](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-p3--2026-12-08).

@@ -216,6 +216,43 @@ La primera ejecución y el reintento devolvieron código de salida `1`.
 El sondeo no obtuvo un modelo efectivo. T001 sigue abierta. La evidencia
 del sondeo conserva solo los casos y sus códigos de error.
 
+### Verificación de T001 con gemini-3.5-flash-lite · 2026-12-08
+
+Se repitió el sondeo por Compose con `GEMINI_MODEL=gemini-3.5-flash-lite` y la
+clave inyectada únicamente en el contenedor `api`. El proceso finalizó con
+código de salida `0` y validó ambos casos sintéticos contra el esquema
+estructurado:
+
+| Fecha y hora UTC | Caso sintético | Modelo efectivo | Estado validado | Duración |
+| --- | --- | --- | --- | --- |
+| `2026-12-08T19:01:03.287469+00:00` | Política (`POL-SIM-01`) | `gemini-3.5-flash-lite` | `RECOMENDADA` | `1245 ms` |
+| `2026-12-08T19:01:07.927614+00:00` | Glosario (`GLO-SIM-01`) | `gemini-3.5-flash-lite` | `ABSTENCION` | `4640 ms` |
+
+El resultado confirma tanto la recomendación con cita literal válida como la
+abstención por respaldo insuficiente, manteniendo `GEMINI_API_KEY` fuera de Git,
+logs y navegador. T001 queda verificada y habilita T024.
+
+## Evidencia de P3 · 2026-12-08
+
+Se implementaron y verificaron T023–T026 (migraciones `008_corpus` y
+`009_recomendaciones`, recuperación RAG por organización y versión de corpus,
+adaptador servidor para Gemini con salida estructurada, validación de pertenencia,
+literalidad y aplicabilidad, revalidación transaccional contra cierre concurrente,
+rutas HTTP y sección P3 en `Hallazgos.tsx`).
+
+- **Suite de backend**: **59/59** pruebas aprobadas (incluyendo los 6 contratos de
+  `test_recomendaciones.py`, las 3 pruebas de corpus/citas de `test_recomendacion_p3.py`
+  y las 5 pruebas de componentes RAG/Gemini/trazas en `test_componentes_p3.py`).
+- **Compilación de frontend**: `vite build` exitoso (`3.63s`).
+- **Ensayo en vivo (RAG real + `gemini-3.5-flash-lite`)** sobre la auditoría
+  `473d433b12a8437ca5a4fd3fa3b770c7` y hallazgo B `0abefc40-293e-4dae-9a09-d9faba008b1f`:
+  - `CORPUS-SIM@1` → `201`, `RECOMENDADA`, acción `VERIFICAR_AUTORIZACION_PUBLICIDAD` con
+    cita literal de `POL-SIM-01@1#publicidad`.
+  - `CORPUS-SIM@2` → `201`, `ABSTENCION`, `SOPORTE_INSUFICIENTE`, `afirmaciones: []`.
+  - Trazas P3 registradas en orden: `RAG_RESULTADO`, `GENAI_RESULTADO (RECOMENDADA)`,
+    `RAG_RESULTADO`, `GENAI_RESULTADO (ABSTENCION)` y observación del agente
+    `ABSTENCION_EVIDENCIA_INSUFICIENTE`.
+
 ## Controles complementarios
 
 1. En ejecuciones separadas, detener el worker después de confirmar la solicitud, durante lecturas paginadas, después de sellar el snapshot y después de confirmar resultados antes del acuse. Reiniciar con la misma base. Comprobar que cada trabajo confirmado conserva su ID, que usa la última generación y que se materializa un solo resultado por evento/regla y un solo hallazgo correspondiente. Medir recuperación y alcance de fallos por separado.

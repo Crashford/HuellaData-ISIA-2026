@@ -15,7 +15,7 @@ from .trabajos import Trabajo, bloquear_trabajo
 
 @dataclass(frozen=True)
 class Referencia:
-    tipo: Literal["COBERTURA", "SNAPSHOT", "EVALUACION", "REPRODUCCION"]
+    tipo: Literal["COBERTURA", "SNAPSHOT", "EVALUACION", "REPRODUCCION", "RECOMENDACION"]
     id: UUID
 
 
@@ -68,7 +68,7 @@ def _validar_referencia(conexion, trabajo: Trabajo, referencia: Referencia) -> N
 def _guardar(
     conexion, org_id: str, auditoria_id: str, ejecucion_id: UUID, tipo: str, estado: str, origen: str, *,
     hecho: str, codigo: str | None = None, referencia: Referencia | None = None,
-    detalles: dict | None = None, etapa: Literal["P1", "P2"] = "P1",
+    detalles: dict | None = None, etapa: Literal["P1", "P2", "P3"] = "P1",
 ) -> Acuse:
     alcance = (org_id, auditoria_id)
     identidad = (ejecucion_id, tipo, origen, hecho)
@@ -178,6 +178,69 @@ def registrar_motor_reproducido(
         conexion, org_id, auditoria_id, reproduccion_id, "MOTOR_EJECUTADO", "OK", "BACKEND",
         hecho=str(reproduccion_id), referencia=Referencia("REPRODUCCION", reproduccion_id),
         detalles={"versionMotor": version_motor}, etapa="P2",
+    )
+
+
+def registrar_rag_resultado(
+    conexion,
+    org_id: str,
+    auditoria_id: str,
+    ejecucion_p3_id: UUID,
+    *,
+    corpus_version: str,
+    fragmento_ids: list[str],
+    estado: Literal["OK", "VACIO", "ERROR"] = "OK",
+    codigo_motivo: str | None = None,
+) -> Acuse:
+    """Registra el resultado de recuperación RAG en la etapa P3 sin textos completos."""
+    return _guardar(
+        conexion, org_id, auditoria_id, ejecucion_p3_id, "RAG_RESULTADO", estado, "BACKEND",
+        hecho=f"rag:{ejecucion_p3_id}", codigo=codigo_motivo,
+        detalles={"corpusVersion": corpus_version, "fragmentoIds": list(fragmento_ids)},
+        etapa="P3",
+    )
+
+
+def registrar_genai_resultado(
+    conexion,
+    org_id: str,
+    auditoria_id: str,
+    ejecucion_p3_id: UUID,
+    *,
+    estado: Literal["RECOMENDADA", "ABSTENCION", "ERROR"],
+    modelo_id: str | None = None,
+    modelo_version: str | None = None,
+    codigo_motivo: str | None = None,
+    referencia: Referencia | None = None,
+) -> Acuse:
+    """Registra el desenlace validado o error técnico de GenAI en la etapa P3."""
+    detalles: dict = {}
+    if modelo_id:
+        detalles["modeloId"] = modelo_id
+    if modelo_version:
+        detalles["modeloVersion"] = modelo_version
+    return _guardar(
+        conexion, org_id, auditoria_id, ejecucion_p3_id, "GENAI_RESULTADO", estado, "BACKEND",
+        hecho=f"genai:{ejecucion_p3_id}", codigo=codigo_motivo, referencia=referencia,
+        detalles=detalles, etapa="P3",
+    )
+
+
+def registrar_abstencion_p3(
+    conexion,
+    org_id: str,
+    auditoria_id: str,
+    ejecucion_p3_id: UUID,
+    referencia: Referencia,
+) -> Acuse:
+    """Observación del agente cuando una salida validada de P3 se abstiene por soporte insuficiente."""
+    if referencia.tipo != "RECOMENDACION":
+        raise ValueError("La observación P3 requiere una referencia a una recomendación validada.")
+    return _guardar(
+        conexion, org_id, auditoria_id, ejecucion_p3_id,
+        "ABSTENCION_EVIDENCIA_INSUFICIENTE", "ABSTENCION", "AGENTE",
+        hecho=str(referencia.id), codigo="SOPORTE_INSUFICIENTE", referencia=referencia,
+        etapa="P3",
     )
 
 
