@@ -1,6 +1,9 @@
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 
+from .auditoria.rutas import router as auditorias
+from .hallazgos.rutas import router as hallazgos
 from .persistencia import transaccion
 from .seguridad import Auditor, ErrorAcceso, responder_error_acceso
 
@@ -8,6 +11,20 @@ from .seguridad import Auditor, ErrorAcceso, responder_error_acceso
 def crear_app() -> FastAPI:
     app = FastAPI(title="HuellaData")
     app.add_exception_handler(ErrorAcceso, responder_error_acceso)
+    app.include_router(auditorias)
+    app.include_router(hallazgos)
+
+    @app.exception_handler(RequestValidationError)
+    async def entrada_invalida(peticion: Request, _error: RequestValidationError):
+        return await responder_error_acceso(
+            peticion, ErrorAcceso(422, "ENTRADA_INVALIDA", "Los datos de la solicitud son inválidos."),
+        )
+
+    @app.exception_handler(psycopg.OperationalError)
+    async def postgres_no_disponible(peticion: Request, _error: psycopg.OperationalError):
+        return await responder_error_acceso(
+            peticion, ErrorAcceso(503, "PERSISTENCIA_NO_DISPONIBLE", "La persistencia no está disponible."),
+        )
 
     @app.get("/health")
     def health() -> dict[str, str]:

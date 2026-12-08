@@ -167,14 +167,19 @@ def registrar_resultado_mcp(trabajo: Trabajo, estado: str, detalles: DetallesMcp
         return guardar_automatico(conexion, trabajo, "MCP_RESULTADO", estado, mcp=detalles)
 
 
-def listar_eventos(org_id: str, auditoria_id: str) -> list[dict]:
+def listar_eventos(
+    org_id: str, auditoria_id: str, *, etapa: str | None = None, origen: str | None = None,
+    limite: int | None = None, desde: int = 0,
+) -> list[dict]:
     with transaccion() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             """
             SELECT evento_id, auditoria_id, fecha_hora, etapa, tipo_evento, estado,
                    origen, ejecucion_id, secuencia, codigo_motivo, referencia_interna, detalles
-            FROM eventos_ejecucion WHERE org_id = %s AND auditoria_id = %s ORDER BY secuencia
+            FROM eventos_ejecucion WHERE org_id = %s AND auditoria_id = %s
+                AND (%s::text IS NULL OR etapa = %s) AND (%s::text IS NULL OR origen = %s)
+            ORDER BY secuencia LIMIT %s OFFSET %s
             """,
-            (org_id, auditoria_id),
+            (org_id, auditoria_id, etapa, etapa, origen, origen, limite, desde),
         )
         return cursor.fetchall()

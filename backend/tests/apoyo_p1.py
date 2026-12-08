@@ -28,9 +28,11 @@ ESTADOS_TERMINALES = {"COMPLETADA", "COMPLETADA_PARCIAL", "FALLIDA"}
 
 @contextmanager
 def proceso(modulo, **opciones):
+    argumentos = opciones.pop("argumentos", ())
+    entorno = opciones.pop("entorno", {})
     hijo = subprocess.Popen(
-        [sys.executable, "-m", modulo],
-        env={**os.environ, **ENTORNO_P1, "HUELLADATA_MCP_ORG_ID": ORGANIZACION},
+        [sys.executable, "-m", modulo, *argumentos],
+        env={**os.environ, **ENTORNO_P1, "HUELLADATA_MCP_ORG_ID": ORGANIZACION, **entorno},
         stderr=subprocess.DEVNULL,
         **opciones,
     )
@@ -73,7 +75,7 @@ class PruebaAuditoriaP1(TestCase):
         self.assertEqual(
             respuesta.status_code,
             202,
-            f"POST /auditorias debe aceptar {clave}. Implementación del contrato P1 pendiente.",
+            "POST /auditorias debe aceptar la solicitud.",
         )
         auditoria_id = respuesta.json()["auditoriaId"]
         self.assertTrue(auditoria_id)
@@ -85,7 +87,7 @@ class PruebaAuditoriaP1(TestCase):
         self.assertEqual(respuesta.status_code, 200, ruta)
         return respuesta.json()
 
-    def esperar(self, consulta, verificar, limite=160):
+    def esperar(self, consulta, verificar, limite=30):
         plazo = monotonic() + limite
         while True:
             resultado = consulta()
@@ -97,7 +99,9 @@ class PruebaAuditoriaP1(TestCase):
 
     def ejecutar_auditoria(self):
         auditoria_id = self.aceptar()
-        self.enterContext(proceso("src.worker", stdout=subprocess.DEVNULL))
+        self.enterContext(proceso(
+            "src.worker", stdout=subprocess.DEVNULL, entorno={"HUELLADATA_REINTENTOS_SEGUNDOS": "0,0"},
+        ))
         auditoria = self.esperar(
             lambda: self.consultar(f"/auditorias/{auditoria_id}"),
             lambda datos: datos["estado"] in ESTADOS_TERMINALES,

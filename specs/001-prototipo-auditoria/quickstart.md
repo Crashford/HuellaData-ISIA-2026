@@ -9,7 +9,7 @@ python tools/check_specs.py
 python -m unittest discover -s tests -v
 ```
 
-Estos comandos verifican la línea base documental. La guía siguiente define la aceptación del prototipo cuando exista la implementación. Los comandos de arranque de servicios se documentarán cuando se disponga de ellos.
+Estos comandos verifican la línea base documental. La evidencia de P1 y el recorrido integrado previsto se registran por separado.
 
 ## Arranque y persistencia de la base del prototipo (T002)
 
@@ -34,6 +34,61 @@ docker compose -p huelladata-t002 restart postgres api worker frontend
 
 El proyecto de prueba conserva su volumen de PostgreSQL y queda disponible para
 revisión.
+
+## Evidencia de P1 · 2026-12-08
+
+Base de trabajo `4837b2b43cfcc437d9610c48569d04c6803ba4db`. Se verificó el bloque
+con PostgreSQL 16 en un proyecto Docker Compose aislado, servidor MCP real por
+stdio y el conjunto sintético A/B/C. La suite de backend obtuvo **39 de 39** y
+las seis pruebas anteriormente pendientes por la conexión HTTP pasaron.
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| Acceso a la solicitud y al ámbito | `401` sin sesión, `403` con rol insuficiente y `404` uniforme en consultas y revisión para recursos ajenos o inexistentes. |
+| Solicitud repetida y conflicto (T011) | `202` y `Location` tras persistir el trabajo. El mismo contenido y su variante canónica devolvieron el mismo ID. Una petición distinta con la misma clave devolvió `409 CLAVE_REUTILIZADA`. |
+| Traza HTTP | Hitos ordenados y páginas sin solapamiento. MCP `2025-11-25` mostró `tools/list` y `tools/call` para `listar_eventos` y `consultar_historial`. |
+| Recorrido de A, B y C | A devolvió `SIN_HALLAZGO`, B `POSIBLE_INCONSISTENCIA` y C `INDETERMINADO`. La observación `COBERTURA_PARCIAL` y C referenciaron el mismo registro documental `NO_DISPONIBLE` de `T-SIM-003`. |
+| Revisión humana (T012/T014) | B mantuvo `riesgoPreliminar: MEDIO` en GET antes y después del cierre. A y C omitieron el campo. Una revisión aceptó la omisión de riesgo final y acción. Otra conservó decisión, actor, fecha UTC, motivo, evidencia, riesgo final y acción. Dos cierres con la misma versión devolvieron `201` y `409` y dejaron una sola revisión. |
+| Aplicación (T015) | Vite compiló el frontend. Desde Chrome, el auditor solicitó la auditoría, siguió la observación de C hasta la cobertura usada por el motor y cerró B. El historial mostró el riesgo final y la acción propuesta con el riesgo preliminar conservado en la evaluación. |
+
+Para repetir la prueba de P1, arrancar los servicios de T002 y crear una sesión
+sintética efímera desde el servidor. Introducir el token únicamente en el
+formulario de acceso del entorno local.
+
+```powershell
+@'
+from datetime import UTC, datetime, timedelta
+from src.seguridad import Sesion, crear_sesion
+print(crear_sesion(Sesion("auditor-demo-p1", "ORG-SIM", "AUDITOR"), datetime.now(UTC) + timedelta(minutes=10)))
+'@ | docker compose exec -T api python -
+```
+
+La vista trae seleccionado el intervalo del fixture. Tras solicitar, esperar
+`COMPLETADA_PARCIAL`. En **Traza de ejecución**, abrir **Ver cobertura
+referenciada** desde `COBERTURA_PARCIAL` y cotejar el ID con el vínculo de C en
+**Evaluaciones**. Para P1 aislada, cerrar B con motivo y evidencia desde
+**Hallazgos y revisión humana** y revisar el historial. En la demostración
+integrada, el cierre sigue al final de P3.
+
+### Ensayo funcional de recuperación (T016)
+
+Ejecutar `python -m unittest discover -s tests -v` desde `backend/` con las
+dependencias de prueba instaladas y las variables `PG*` apuntando a PostgreSQL
+de prueba. Cada prueba crea su esquema aislado. Los cortes se ejecutan en un
+proceso del worker y el proceso de reemplazo usa la misma base.
+
+| Corte controlado | Evidencia al reiniciar |
+| --- | --- |
+| Solicitud confirmada antes de reclamar el trabajo | Se conservó el mismo ID y el worker tomó la solicitud durable. |
+| Primera página de CRM confirmada | Se conservaron la referencia de cobertura y la primera página. MCP continuó con el cursor confirmado y la cobertura quedó completa con dos páginas. |
+| Snapshot confirmado antes de evaluar | Se conservó el ID y el digest del snapshot. La nueva generación evaluó con las entradas selladas y sin llamadas MCP después del sello. |
+| Evaluaciones y proyección confirmadas antes del acuse de outbox | La entrega repetida conservó las evaluaciones y el ID del único hallazgo. El nuevo worker confirmó el acuse. |
+
+En los cuatro casos quedaron tres evaluaciones únicas por evento y regla y un
+hallazgo correspondiente a B. El ensayo representó el vencimiento del
+arrendamiento mediante PostgreSQL de prueba y redujo las pausas del caso C.
+Quedan pendientes las mediciones operativas de RNF-05 y la aprobación de su
+entorno y alcance.
 
 ## Preparación de la demostración
 

@@ -10,6 +10,7 @@ from ..configuracion import en_utc
 class Regla:
     id_rn: str
     version: str
+    riesgo_si_inconsistencia: str | None = None
 
 
 @dataclass(frozen=True)
@@ -67,8 +68,8 @@ class Politica:
 def catalogo_sintetico(org_id: str) -> tuple[Politica, ...]:
     return (
         Politica(
-            org_id, "POL-SIM-01", "1",
+            org_id, "POL-SIM-01", "2",
             datetime.fromisoformat("2026-10-01T00:00:00Z"), datetime.fromisoformat("2026-12-01T00:00:00Z"),
-            (Regla("RN-02", "1"),), "1",
+            (Regla("RN-02", "2", riesgo_si_inconsistencia="MEDIO"),), "1",
         ),
     )

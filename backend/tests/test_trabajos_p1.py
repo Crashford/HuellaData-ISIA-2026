@@ -159,7 +159,10 @@ class TrabajosP1Tests(TestCase):
         self.assertTrue(any(e["tipo_evento"] == "REINTENTOS_AGOTADOS" for e in eventos))
         instantanea = cargar_snapshot(ORGANIZACION, auditoria_id)
         self.assertEqual(instantanea.contenido["motorVersion"], "1")
-        self.assertEqual(instantanea.contenido["politicas"][0]["reglas"], [{"id_rn": "RN-02", "version": "1"}])
+        self.assertEqual(
+            instantanea.contenido["politicas"][0]["reglas"],
+            [{"id_rn": "RN-02", "version": "2", "riesgo_si_inconsistencia": "MEDIO"}],
+        )
         self.assertEqual(
             {e["detalles"]["herramienta"] for e in eventos if e["tipo_evento"] == "MCP_RESULTADO"
              and e["detalles"]["metodo"] == "tools/call"},

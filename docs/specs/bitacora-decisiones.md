@@ -270,3 +270,27 @@ retención siguen pendientes de decisión.
 
 **Entrega.** Se detuvo la implementación y se solicitó guardar y publicar este
 punto de control en `entregable-2`. [Estado de tareas](../../specs/001-prototipo-auditoria/tasks.md).
+
+## 2026-12-08 · Revisión humana, recorrido HTTP y recuperación de P1
+
+**Estado.** Verificación local realizada en `entregable-2`, a partir de
+`4837b2b43cfcc437d9610c48569d04c6803ba4db`. Cambios asistidos con Codex, pendientes
+de revisión conjunta del equipo y de commit. T001 permanece abierta mientras
+falten las dos inferencias reales registradas.
+
+| Decisión aplicada | Justificación y comprobación |
+| --- | --- |
+| BC-06 proyecta una posible inconsistencia por evaluación. Publica el acuse después de confirmar la proyección y el recibo del evento. C permanece visible como evaluación indeterminada con su cobertura. | El reenvío de la finalización tras interrumpir el worker antes del acuse conservó un solo hallazgo de B y el mismo ID. [Implementación de la revisión](../../backend/src/hallazgos/revision.py) · [Ensayo de recuperación](../../backend/tests/integration/test_recuperacion.py). |
+| La revisión agrega un registro y actualiza la versión bajo bloqueo de fila. El servidor asigna actor e instante y exige referencias de evidencia de la evaluación. | Dos cierres simultáneos dieron `201` y `409`. El historial conservó una sola decisión de cierre con actor, fecha, motivo, evidencia y los campos opcionales entregados. Se registró el evento de la revisión en outbox. [Contratos P1](../../backend/tests/contract/test_auditoria_p1.py). |
+| El catálogo sintético `POL-SIM-01@2` fija `MEDIO` como riesgo preliminar de RN-02 cuando hay posible inconsistencia. El valor sigue siendo opcional y la revisión conserva su propio riesgo. | Por HTTP, B conservó `MEDIO` antes y después del cierre con riesgo final `ALTO`. A y C omitieron el campo. La categoría se usa para verificar P1 con datos sintéticos. [Catálogo](../../backend/src/cumplimiento/politicas.py) · [Evidencia P1](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-p1--2026-12-08). |
+| La aplicación enlaza la observación de C y su evaluación con el registro de cobertura por ID. | En Chrome se siguió el vínculo hasta `T-SIM-003` y se comprobó que la evaluación usaba la misma referencia. La traza mostró la lista y las llamadas de MCP. [Vista de auditoría](../../frontend/src/Auditoria.tsx). |
+| T016 usa cortes controlados en cuatro puntos durables del proceso y simula el vencimiento del arrendamiento en la base aislada. | Se preservaron ID, página confirmada, sello y resultados según el punto de corte. En cada recorrido quedaron tres evaluaciones únicas y un hallazgo. El equipo aún debe acordar el entorno y alcance del ensayo operativo de RNF-05. [Comprobaciones del reinicio](../../specs/001-prototipo-auditoria/quickstart.md#ensayo-funcional-de-recuperación-t016). |
+
+**Verificación.** 39 pruebas de backend aprobadas, incluidas las seis que
+estaban pendientes de HTTP. Compilación Vite y recorrido desde Chrome
+aprobados. Siguen pendientes la ventana pública de idempotencia, los plazos
+de retención y la consulta F-06.
+
+**Aprobación del equipo (2026-12-08).** Se aprueba P1, incluidas las
+verificaciones de T011, T012 y T014–T016, y se autoriza su commit local.
+La configuración del entorno se registra en un commit separado.

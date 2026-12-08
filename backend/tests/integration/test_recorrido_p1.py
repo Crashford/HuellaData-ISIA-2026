@@ -44,6 +44,11 @@ class RecorridoP1Tests(PruebaAuditoriaP1):
             e["eventoId"]: e for e in auditoria["evaluaciones"] if e["idRN"] == "RN-02"
         }
         self.assertEqual({id: e["estado"] for id, e in por_evento.items()}, esperados)
+        ruta = f"/auditorias/{auditoria_id}"
+        primera = self.consultar(ruta, limite=1)
+        siguiente = self.consultar(ruta, limite=2, cursor=primera["siguienteCursor"])
+        self.assertEqual(primera["evaluaciones"] + siguiente["evaluaciones"], auditoria["evaluaciones"])
+        self.assertIsNone(siguiente["siguienteCursor"])
         cobertura = {fila["coberturaId"]: fila for fila in auditoria["cobertura"]}
         eventos = self.consultar(f"/auditorias/{auditoria_id}/trazas", etapa="P1")["eventos"]
         for evento_id, evaluacion in por_evento.items():

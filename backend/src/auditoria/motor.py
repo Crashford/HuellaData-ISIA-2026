@@ -119,4 +119,6 @@ def evaluar(
             "CONFLICTO_POLITICAS_F06", referencias, ids, resultados,
         )
     estado, motivo = resultados[0].estado, resultados[0].motivo
-    return Evaluacion(evento.evento_id, id_rn, version, estado, motivo, referencias, ids)
+    riesgos = {regla.riesgo_si_inconsistencia for _, regla in elegibles}
+    riesgo = next(iter(riesgos)) if estado == Estado.POSIBLE_INCONSISTENCIA and len(riesgos) == 1 else None
+    return Evaluacion(evento.evento_id, id_rn, version, estado, motivo, referencias, ids, riesgo_preliminar=riesgo)

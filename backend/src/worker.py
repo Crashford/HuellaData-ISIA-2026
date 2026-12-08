@@ -9,7 +9,9 @@ import threading
 import psycopg
 
 from .auditoria.agente import ejecutar_trabajo
+from .auditoria.outbox import entregar_finalizacion
 from .auditoria.trabajos import reclamar_trabajo
+from .hallazgos.revision import proyectar_finalizacion
 
 logger = logging.getLogger(__name__)
 
@@ -35,10 +37,12 @@ def main() -> None:
                 connection.execute("SELECT 1")
                 logger.info("Worker conectado a PostgreSQL")
                 while not stopping.is_set():
+                    entregado = entregar_finalizacion(proyectar_finalizacion)
                     trabajo = reclamar_trabajo() if ruta else None
                     if trabajo is None:
-                        connection.execute("SELECT 1")
-                        stopping.wait(1)
+                        if not entregado:
+                            connection.execute("SELECT 1")
+                            stopping.wait(1)
                         continue
                     estado = ejecutar_trabajo(trabajo, Path(ruta), pausas=pausas)
                     logger.info("Ejecución de auditoría: %s", estado)

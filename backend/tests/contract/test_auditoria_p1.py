@@ -1,17 +1,28 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from threading import Barrier
+from uuid import uuid4
 
-from apoyo_p1 import PruebaAuditoriaP1, SOLICITUD
+from apoyo_p1 import ORGANIZACION, PruebaAuditoriaP1, SOLICITUD
+from src.persistencia import transaccion
+from src.seguridad import Sesion, crear_sesion
 
 
 class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
     def test_misma_clave_y_solicitud_canonica_conservan_la_referencia(self):
         auditoria_id = self.aceptar()
+        with transaccion() as conexion:
+            self.assertEqual(conexion.execute(
+                "SELECT auditoria_id FROM trabajos_auditoria WHERE org_id = %s AND auditoria_id = %s",
+                (ORGANIZACION, auditoria_id),
+            ).fetchone(), (auditoria_id,))
         equivalente = {
             **SOLICITUD,
             "desde": "2026-10-31T19:00:00-05:00",
             "fuentes": list(reversed(SOLICITUD["fuentes"])),
         }
         self.assertEqual(self.aceptar(solicitud=equivalente), auditoria_id)
+        self.assertEqual(self.aceptar(), auditoria_id)
         pendiente = self.consultar(f"/auditorias/{auditoria_id}")
         self.assertEqual(pendiente["auditoriaId"], auditoria_id)
         self.assertEqual(pendiente["estado"], "PENDIENTE")
@@ -31,8 +42,7 @@ class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
             ).status_code
             for credencial in ({}, self.lector)
         ]
-        self.assertEqual(respuestas, [401, 403], "Falta el contrato de acceso de POST /auditorias.")
-
+        self.assertEqual(respuestas, [401, 403])
 
     def test_trazas_ordenadas_de_la_misma_auditoria_con_resultados_mcp(self):
         auditoria_id, _ = self.ejecutar_auditoria()
@@ -40,6 +50,12 @@ class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
         eventos = self.consultar(ruta, etapa="P1")["eventos"]
         secuencias = [evento["secuencia"] for evento in eventos]
         self.assertEqual(secuencias, sorted(set(secuencias)))
+        primera = self.consultar(ruta, etapa="P1", origen="BACKEND", limite=2)
+        segunda = self.consultar(ruta, etapa="P1", origen="BACKEND", limite=2, cursor=primera["siguienteCursor"])
+        self.assertEqual(
+            primera["eventos"] + segunda["eventos"],
+            [evento for evento in eventos if evento["origen"] == "BACKEND"][:4],
+        )
         self.assertTrue(all(e["auditoria_id"] == auditoria_id and e["etapa"] == "P1" for e in eventos))
         for evento in eventos:
             self.assertTrue(evento["evento_id"])
@@ -97,3 +113,76 @@ class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
         recargada = self.consultar(f"/auditorias/{auditoria_id}")["evaluaciones"]
         misma = next(e for e in recargada if e["evaluacionId"] == evaluacion_b["evaluacionId"])
         self.assertEqual(misma["estado"], "POSIBLE_INCONSISTENCIA")
+        self.assertEqual(evaluacion_b["riesgoPreliminar"], "MEDIO")
+        self.assertEqual(misma["riesgoPreliminar"], evaluacion_b["riesgoPreliminar"])
+        self.assertNotIn("riesgoFinal", revision)
+        self.assertNotIn("accionPropuesta", revision)
+        self.assertTrue(all(
+            "riesgoPreliminar" not in e for e in recargada if e["evaluacionId"] != evaluacion_b["evaluacionId"]
+        ))
+
+    def test_cierres_concurrentes_guardan_una_decision_y_sus_campos_opcionales(self):
+        auditoria_id, auditoria = self.ejecutar_auditoria()
+        hallazgos = lambda: self.consultar("/hallazgos", auditoriaId=auditoria_id)["hallazgos"]
+        hallazgo, = self.esperar(hallazgos, bool)
+        b = next(e for e in auditoria["evaluaciones"] if e["evaluacionId"] == hallazgo["evaluacionId"])
+        ruta = f"/hallazgos/{hallazgo['hallazgoId']}/revisiones"
+        datos = {
+            "versionEsperada": hallazgo["version"], "decision": "CERRAR",
+            "motivo": "Contraste de la finalidad publicitaria con el registro de autorización.",
+            "evidenciaIds": b["evidenciaIds"], "riesgoFinal": "ALTO",
+            "accionPropuesta": "Revisar la lista sintética de envíos.",
+        }
+        invalida = self.cliente.post(
+            ruta, json={**datos, "evidenciaIds": ["evidencia-ajena"]}, headers=self.auditor,
+        )
+        self.assertEqual(invalida.status_code, 422)
+        self.assertEqual(invalida.json()["codigo"], "EVIDENCIA_INVALIDA")
+
+        simultaneos = Barrier(2, timeout=5)
+
+        def cerrar():
+            simultaneos.wait()
+            return self.cliente.post(ruta, json=datos, headers=self.auditor)
+
+        with ThreadPoolExecutor(max_workers=2) as grupo:
+            respuestas = [grupo.submit(cerrar) for _ in range(2)]
+            self.assertCountEqual([r.result().status_code for r in respuestas], [201, 409])
+
+        cerrado, = hallazgos()
+        revision, = cerrado["revisiones"]
+        self.assertEqual(cerrado["estado"], "CERRADO")
+        for campo in ("decision", "motivo", "riesgoFinal", "accionPropuesta"):
+            self.assertEqual(revision[campo], datos[campo])
+        self.assertCountEqual(revision["evidenciaIds"], datos["evidenciaIds"])
+        self.assertEqual(revision["actorId"], "auditor-sim")
+        self.assertEqual(datetime.fromisoformat(revision["instante"]).utcoffset(), UTC.utcoffset(None))
+        misma = next(e for e in self.consultar(f"/auditorias/{auditoria_id}")["evaluaciones"]
+                     if e["evaluacionId"] == b["evaluacionId"])
+        self.assertEqual(misma["riesgoPreliminar"], b["riesgoPreliminar"])
+        with transaccion() as conexion:
+            self.assertEqual(conexion.execute("SELECT count(*) FROM outbox_hallazgos").fetchone(), (1,))
+
+    def test_consultas_y_revisiones_dan_el_mismo_404_para_ajeno_e_inexistente(self):
+        auditoria_id, _ = self.ejecutar_auditoria()
+        hallazgo, = self.esperar(lambda: self.consultar("/hallazgos", auditoriaId=auditoria_id)["hallazgos"], bool)
+        ajeno = crear_sesion(Sesion("auditor-ajeno", "ORG-AJENA", "AUDITOR"), datetime(2100, 1, 1, tzinfo=UTC))
+        headers = {"Authorization": f"Bearer {ajeno}"}
+        inexistente = str(uuid4())
+        pares = [
+            (f"/auditorias/{auditoria_id}", f"/auditorias/{inexistente}"),
+            (f"/auditorias/{auditoria_id}/trazas", f"/auditorias/{inexistente}/trazas"),
+            (f"/hallazgos?auditoriaId={auditoria_id}", f"/hallazgos?auditoriaId={inexistente}"),
+        ]
+        for propio, ausente in pares:
+            for ruta in (propio, ausente):
+                respuesta = self.cliente.get(ruta, headers=headers)
+                self.assertEqual((respuesta.status_code, respuesta.json()["codigo"]), (404, "RECURSO_NO_ENCONTRADO"))
+        for id_hallazgo in (hallazgo["hallazgoId"], inexistente):
+            respuesta = self.cliente.post(
+                f"/hallazgos/{id_hallazgo}/revisiones", headers=headers, json={
+                    "versionEsperada": 1, "decision": "CERRAR", "motivo": "Prueba sintética",
+                    "evidenciaIds": ["referencia-sintetica"],
+                },
+            )
+            self.assertEqual((respuesta.status_code, respuesta.json()["codigo"]), (404, "RECURSO_NO_ENCONTRADO"))

@@ -117,14 +117,17 @@ def guardar_evaluacion(conexion, trabajo: Trabajo, evaluacion: Evaluacion) -> UU
     return existente[0]
 
 
-def listar_evaluaciones(org_id: str, auditoria_id: str) -> list[dict]:
+def listar_evaluaciones(
+    org_id: str, auditoria_id: str, *, limite: int | None = None, desde: int = 0,
+) -> list[dict]:
     with transaccion() as conexion, conexion.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             """
             SELECT evaluacion_id, evento_id, id_rn, version_regla, estado, motivo,
                    evidencia_ids, cobertura_ids, conflicto, riesgo_preliminar
             FROM evaluaciones_auditoria WHERE org_id = %s AND auditoria_id = %s ORDER BY evento_id, id_rn
+            LIMIT %s OFFSET %s
             """,
-            (org_id, auditoria_id),
+            (org_id, auditoria_id, limite, desde),
         )
         return cursor.fetchall()

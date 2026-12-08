@@ -182,6 +182,6 @@ class PrecedenciaTests(TestCase):
         self.assertEqual((conflicto.estado, conflicto.motivo), (Estado.INDETERMINADO, "CONFLICTO_POLITICAS_F06"))
         self.assertEqual(
             [(r.politica_id, r.politica_version, r.estado) for r in conflicto.conflicto],
-            [("POL-SIM-01", "1", Estado.POSIBLE_INCONSISTENCIA), ("POL-SIM-02", "2", Estado.EXCEPCION_VERIFICADA)],
+            [("POL-SIM-01", "2", Estado.POSIBLE_INCONSISTENCIA), ("POL-SIM-02", "2", Estado.EXCEPCION_VERIFICADA)],
         )
         self.assertIn("ex-ref", conflicto.evidencia_ids)

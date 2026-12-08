@@ -89,10 +89,14 @@ def requerir_auditor(sesion: Annotated[Sesion, Depends(obtener_sesion)]) -> Sesi
 Auditor = Annotated[Sesion, Depends(requerir_auditor)]
 
 
+def error_recurso() -> ErrorAcceso:
+    return ErrorAcceso(404, "RECURSO_NO_ENCONTRADO", "Recurso no encontrado.")
+
+
 def recurso_en_organizacion(
     sesion: Sesion, recurso_id: str, buscar: Callable[[str, str], T | None]
 ) -> T:
     recurso = buscar(sesion.org_id, recurso_id)
     if recurso is None:
-        raise ErrorAcceso(404, "RECURSO_NO_ENCONTRADO", "Recurso no encontrado.")
+        raise error_recurso()
     return recurso
