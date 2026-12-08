@@ -30,7 +30,8 @@ class SolicitudRevision(BaseModel):
 CAMPOS_REVISION = """
     r.revision_id AS "revisionId", r.hallazgo_id AS "hallazgoId", r.decision, r.motivo,
     r.actor_id AS "actorId", r.instante, r.evidencia_ids AS "evidenciaIds",
-    r.riesgo_final AS "riesgoFinal", r.accion_propuesta AS "accionPropuesta", r.version
+    r.riesgo_final AS "riesgoFinal", r.accion_propuesta AS "accionPropuesta",
+    r.evidencias_expiradas AS "evidenciasExpiradas", r.version
 """
 
 
@@ -88,7 +89,10 @@ def listar_hallazgos(org_id: str, auditoria_id: str, *, limite: int, desde: int)
 
 
 def _revision_publica(revision: dict) -> dict:
-    return {k: v for k, v in revision.items() if v is not None}
+    return {
+        k: v for k, v in revision.items()
+        if v is not None and not (k == "evidenciasExpiradas" and v is False)
+    }
 
 
 def guardar_revision(sesion: Sesion, hallazgo_id: UUID, entrada: SolicitudRevision) -> dict:

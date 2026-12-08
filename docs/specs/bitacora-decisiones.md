@@ -412,3 +412,12 @@ el diagnóstico HTTP local están excluidos de Git.
 | Endpoints `POST/GET /hallazgos/{id}/recomendaciones` y vista integrada en `Hallazgos.tsx`. | Permite solicitar recomendaciones para `CORPUS-SIM@1` y `CORPUS-SIM@2`, inspeccionar citas, abstención y errores técnicos, y consultar el historial paginado incluso tras el cierre. [rutas.py](../../backend/src/hallazgos/rutas.py) · [Hallazgos.tsx](../../frontend/src/Hallazgos.tsx). |
 
 **Verificación.** 59/59 pruebas de backend aprobadas, compilación Vite exitosa y ensayo en vivo contra `gemini-3.5-flash-lite` con `RECOMENDADA` (`CORPUS-SIM@1`), `ABSTENCION` (`CORPUS-SIM@2`) y las cinco trazas P3 esperadas. [Evidencia de P3](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-p3--2026-12-08).
+
+## 2026-12-08 · Retención física (T027) y pruebas de privacidad y aislamiento (T028)
+
+**Plazos de retención aprobados.** `30` días para logs operativos, `90` días para evidencias, `90` días para snapshots y `365` días para el historial de decisiones humanas.
+
+| Tarea | Comprobación ejecutada |
+| --- | --- |
+| T027 · Limpieza física por categoría | Migración `010_retencion.sql`, [retencion.py](../../backend/src/retencion.py) y [test_retencion.py](../../backend/tests/integration/test_retencion.py). Con reloj simulado: día 29 conserva todo; día 30 elimina físicamente logs; día 90 purga evidencias y elimina el snapshot conservando el historial con `evidenciasExpiradas: true`; día 365 elimina físicamente el historial. |
+| T028 · Aislamiento, MCP y sanitización | [test_aislamiento_y_trazas.py](../../backend/tests/integration/test_aislamiento_y_trazas.py). Verificados 20 accesos cruzados entre organizaciones con `404` uniforme, 10 escrituras MCP denegadas (y `registrar_evento` ausente de `tools/list`), y cero secretos, prompts completos, documentos completos o datos crudos en trazas HTTP y base de datos. |

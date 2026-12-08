@@ -18,7 +18,7 @@ class PersistenciaTests(TestCase):
         versiones = [
             "001_base", "002_integraciones", "003_eventos_ejecucion",
             "004_auditorias", "005_snapshots", "006_hallazgos", "007_reproducciones",
-            "008_corpus", "009_recomendaciones",
+            "008_corpus", "009_recomendaciones", "010_retencion",
         ]
         self.assertEqual(aplicar_migraciones(), versiones)
         self.assertEqual(aplicar_migraciones(), [])
