@@ -253,6 +253,29 @@ rutas HTTP y sección P3 en `Hallazgos.tsx`).
     `RAG_RESULTADO`, `GENAI_RESULTADO (ABSTENCION)` y observación del agente
     `ABSTENCION_EVIDENCIA_INSUFICIENTE`.
 
+## Evidencia de la prueba E2E integrada (T029) · 2026-12-08
+
+Se ejecutó `backend/tests/e2e/test_demo_integrada.py` contra PostgreSQL 16,
+servidor MCP real por stdio, recuperación RAG real y `gemini-3.5-flash-lite`
+desde el contenedor `api` (`1 test in 21.366s · OK`):
+
+1. **P1**: Un solo ID de auditoría completó `COMPLETADA_PARCIAL` con A
+   (`SIN_HALLAZGO`), B (`POSIBLE_INCONSISTENCIA`, `riesgoPreliminar: MEDIO`) y C
+   (`INDETERMINADO`), con la observación `COBERTURA_PARCIAL` del agente apuntando
+   al mismo ID de cobertura incompleta de C.
+2. **B abierto (`EN_REVISION`)**: Se registró revisión inicial manteniendo B
+   abierto durante P2 y P3.
+3. **P2**: Exportación y reproducción con `coincide: true` para A/B/C y **cero
+   llamadas** a fuentes, MCP, subprocesos, RAG, Gemini o red; traza P2 con
+   `MOTOR_EJECUTADO (OK)`.
+4. **P3 real**: `CORPUS-SIM@1` devolvió `201 RECOMENDADA` con acción
+   `VERIFICAR_AUTORIZACION_PUBLICIDAD` y cita literal de `POL-SIM-01@1#publicidad`;
+   `CORPUS-SIM@2` devolvió `201 ABSTENCION` (`SOPORTE_INSUFICIENTE`,
+   `afirmaciones: []`); se verificaron los cinco eventos de traza P3.
+5. **Cierre final**: Se cerró B (`201 CERRADO`), un intento posterior devolvió
+   `409 HALLAZGO_CERRADO` con cero invocaciones RAG/Gemini, y se conservaron
+   ambas salidas previas y la evaluación original de B.
+
 ## Controles complementarios
 
 1. En ejecuciones separadas, detener el worker después de confirmar la solicitud, durante lecturas paginadas, después de sellar el snapshot y después de confirmar resultados antes del acuse. Reiniciar con la misma base. Comprobar que cada trabajo confirmado conserva su ID, que usa la última generación y que se materializa un solo resultado por evento/regla y un solo hallazgo correspondiente. Medir recuperación y alcance de fallos por separado.

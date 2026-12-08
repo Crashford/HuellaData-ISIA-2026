@@ -421,3 +421,14 @@ el diagnóstico HTTP local están excluidos de Git.
 | --- | --- |
 | T027 · Limpieza física por categoría | Migración `010_retencion.sql`, [retencion.py](../../backend/src/retencion.py) y [test_retencion.py](../../backend/tests/integration/test_retencion.py). Con reloj simulado: día 29 conserva todo; día 30 elimina físicamente logs; día 90 purga evidencias y elimina el snapshot conservando el historial con `evidenciasExpiradas: true`; día 365 elimina físicamente el historial. |
 | T028 · Aislamiento, MCP y sanitización | [test_aislamiento_y_trazas.py](../../backend/tests/integration/test_aislamiento_y_trazas.py). Verificados 20 accesos cruzados entre organizaciones con `404` uniforme, 10 escrituras MCP denegadas (y `registrar_evento` ausente de `tools/list`), y cero secretos, prompts completos, documentos completos o datos crudos en trazas HTTP y base de datos. |
+
+## 2026-12-08 · Prueba E2E integrada (T029)
+
+**Verificación.** [test_demo_integrada.py](../../backend/tests/e2e/test_demo_integrada.py) aprobó en `21.366s` siguiendo un único ID de auditoría desde P1 (agente + MCP real), apertura de B (`EN_REVISION`), P2 (reproducción con cero llamadas externas), P3 (RAG real + dos inferencias reales con `gemini-3.5-flash-lite`), cierre humano final y `409 HALLAZGO_CERRADO` posterior conservando las salidas previas. [Evidencia T029](../../specs/001-prototipo-auditoria/quickstart.md#evidencia-de-la-prueba-e2e-integrada-t029--2026-12-08).
+
+## 2026-12-08 · Documentación final (T032), skills propias (T033–T034) y cierre documental (T030)
+
+- **T032**: [README.md](../../README.md) actualizado con el estado completo de P1/P2/P3/Fase 6 y comandos separados para validación documental, pruebas sin proveedor externo y pruebas con Gemini en servidor.
+- **T033**: Creada [skills/verificar-trazabilidad/SKILL.md](../../skills/verificar-trazabilidad/SKILL.md) y ejecutada sobre `RF-08` con evidencia en [skills/evidencia/verificar-trazabilidad.md](../../skills/evidencia/verificar-trazabilidad.md).
+- **T034**: Creada [skills/analizar-cobertura-auditoria/SKILL.md](../../skills/analizar-cobertura-auditoria/SKILL.md) y ejecutada sobre el caso C (`EV-SIM-003` / `T-SIM-003`) con evidencia en [skills/evidencia/analizar-cobertura-auditoria.md](../../skills/evidencia/analizar-cobertura-auditoria.md).
+- **T030**: Verificada la bitácora completa y ejecutados `python tools/check_specs.py` y `python -m unittest discover -s tests -v` (`6/6 OK`).
