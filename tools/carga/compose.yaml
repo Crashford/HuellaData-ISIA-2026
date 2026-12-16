@@ -1,0 +1,14 @@
+services:
+  postgres:
+    cpus: 1.5
+    mem_limit: 3g
+  api:
+    cpus: 1.5
+    mem_limit: 3g
+    environment:
+      GEMINI_API_KEY: ""
+      GEMINI_MODEL: ""
+  worker:
+    cpus: 0.5
+    mem_limit: 1g
+    scale: 2

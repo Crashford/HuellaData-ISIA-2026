@@ -44,6 +44,12 @@ class RecorridoP1Tests(PruebaAuditoriaP1):
             e["eventoId"]: e for e in auditoria["evaluaciones"] if e["idRN"] == "RN-02"
         }
         self.assertEqual({id: e["estado"] for id, e in por_evento.items()}, esperados)
+        envio_b = next(e for e in DATOS["eventos"] if e["eventoId"] == "EV-SIM-002")
+        autorizacion_b, = DATOS["historial"][envio_b["identificadorFicticio"]]
+        self.assertCountEqual(por_evento[envio_b["eventoId"]]["evidenciaIds"], [
+            envio_b["evidencia"]["idOrigenFicticio"],
+            autorizacion_b["evidencia"]["idOrigenFicticio"],
+        ])
         ruta = f"/auditorias/{auditoria_id}"
         primera = self.consultar(ruta, limite=1)
         siguiente = self.consultar(ruta, limite=2, cursor=primera["siguienteCursor"])

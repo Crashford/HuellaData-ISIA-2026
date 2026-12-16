@@ -175,6 +175,33 @@ class PrecedenciaTests(TestCase):
         self.assertEqual(self.decidir((self.politica,), autorizacion=autorizada).estado, Estado.SIN_HALLAZGO)
         self.assertEqual(self.decidir((self.politica,)).estado, Estado.POSIBLE_INCONSISTENCIA)
 
+    def test_excepcion_sin_aprobar_y_sin_autorizacion_deja_evento_indeterminado(self):
+        politica = replace(self.politica, excepciones=(self.pendiente,))
+        resultado = self.decidir((politica,))
+        self.assertEqual((resultado.estado, resultado.motivo), (Estado.INDETERMINADO, "EXCEPCION_PENDIENTE"))
+
+    def test_motor_detecta_inconsistencia_desde_la_revocacion_de_publicidad(self):
+        efectiva = DESDE.replace(hour=12, minute=0, second=0, microsecond=0)
+        publicidad = frozenset({"PUBLICIDAD"})
+        autorizacion = VersionAutorizacion("AUT-A", "A", 1, publicidad, DESDE, HASTA, "aut-publicidad")
+        revocacion = Revocacion("AUT-A", efectiva, publicidad, "rev-publicidad")
+
+        for instante, estado, motivo, referencias in (
+            (efectiva - timedelta(microseconds=1), Estado.SIN_HALLAZGO, "AUTORIZACION_APLICABLE",
+             [self.evento.evidencia_id, autorizacion.evidencia_id]),
+            (efectiva, Estado.POSIBLE_INCONSISTENCIA, "AUTORIZACION_NO_APLICABLE",
+             [self.evento.evidencia_id, autorizacion.evidencia_id, revocacion.evidencia_id]),
+        ):
+            with self.subTest(instante=instante):
+                evento = replace(self.evento, finalidad="PUBLICIDAD", instante=instante)
+                decision = resolver_autorizacion("A", evento.finalidad, instante, (autorizacion,), (revocacion,))
+                resultado = evaluar(
+                    self.crm.lectura.auditoria_id, evento, Identidad("A"), decision,
+                    (self.crm, self.documental), (self.politica,),
+                )
+                self.assertEqual((resultado.estado, resultado.motivo), (estado, motivo))
+                self.assertCountEqual(resultado.evidencia_ids, referencias)
+
     def test_f06_sigue_indeterminado_y_conserva_versiones_y_evidencia(self):
         otra = replace(self.politica, politica_id="POL-SIM-02", version="2", excepciones=(self.aprobada,))
         conflicto = self.decidir((self.politica, otra))

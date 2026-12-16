@@ -1,0 +1,28 @@
+Git 13d592781950a6b56f029b8c52c6b6cc5a95b34a
+Docker 29.8.1
+Compose 5.5.1
+VM Docker 16 CPU; 16615940096 bytes RAM; linux/x86_64
+Fixture SHA256 5BD36BDAF7486CAE4AB4D2A4C26B70E28AAB35676D0281C005FBC8F8FC6CAF62
+Generador SHA256 75D312982D41FC053536D90774B7762A5F7A5C4A491233D326062973B07AB74D
+Name: fastapi
+Version: 0.168.1
+Name: uvicorn
+Version: 0.57.0
+Name: psycopg
+Version: 3.3.10
+postgres (PostgreSQL) 16.13
+/huelladata-e3-rnf03-api-1 image=sha256:975eccceff2c5728101c1c633a2bbcd100622e41e651b2c0252d10f7b050b6f3 nano_cpus=1500000000 memory_bytes=3221225472
+/huelladata-e3-rnf03-postgres-1 image=sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50 nano_cpus=1500000000 memory_bytes=3221225472
+/huelladata-e3-rnf03-worker-1 image=sha256:688074b054ea0a45ec3b8c1de0f8926ca1ba39fa77b3bd0a930a7f52100b226b nano_cpus=500000000 memory_bytes=1073741824
+/huelladata-e3-rnf03-worker-2 image=sha256:688074b054ea0a45ec3b8c1de0f8926ca1ba39fa77b3bd0a930a7f52100b226b nano_cpus=500000000 memory_bytes=1073741824
+Salida del generador: 0
+       estado       | count
+--------------------+-------
+ COMPLETADA_PARCIAL |   194
+ EN_CURSO           |  1024
+ PENDIENTE          |  1423
+(3 rows)
+
+Observación durante la corrida: API, PostgreSQL y ambos workers en ejecución, con RestartCount=0 y OOMKilled=false.
+Inspección de la ráfaga: docker logs --since 2026-12-16T00:55:00Z --until 2026-12-16T00:55:09Z --timestamps huelladata-e3-rnf03-api-1, filtrado por ERROR|WARNING|Exception|timeout, sin coincidencias.
+Misma ventana para huelladata-e3-rnf03-postgres-1, filtrada por ERROR|WARNING|FATAL|checkpoint, sin coincidencias.

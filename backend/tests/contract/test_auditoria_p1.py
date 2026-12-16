@@ -1,9 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Barrier
+from unittest.mock import patch
 from uuid import uuid4
 
-from apoyo_p1 import ORGANIZACION, PruebaAuditoriaP1, SOLICITUD
+from apoyo_p1 import ORGANIZACION, RUTA_DATOS, PruebaAuditoriaP1, SOLICITUD
+from src.integraciones.cliente_mcp import ClienteMcp
 from src.persistencia import transaccion
 from src.seguridad import Sesion, crear_sesion
 
@@ -77,7 +81,11 @@ class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
             self.assertEqual(detalles["versionProtocolo"], "2025-11-25")
 
     def test_cierre_de_b_requiere_auditor_motivo_y_evidencia(self):
-        auditoria_id, auditoria = self.ejecutar_auditoria()
+        directorio = Path(self.enterContext(TemporaryDirectory()))
+        fuente = directorio / RUTA_DATOS.name
+        fuente.write_bytes(RUTA_DATOS.read_bytes())
+        self.enterContext(patch.dict("os.environ", {"HUELLADATA_FUENTES_SINTETICAS": str(fuente)}))
+        auditoria_id, auditoria = self.ejecutar_auditoria(ruta_fuentes=fuente)
         evaluacion_b = next(
             e for e in auditoria["evaluaciones"] if e["eventoId"] == "EV-SIM-002" and e["idRN"] == "RN-02"
         )
@@ -97,7 +105,16 @@ class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
         self.assertEqual(self.cliente.post(ruta, json=cierre, headers=self.lector).status_code, 403)
         for incompleto in ({**cierre, "motivo": ""}, {**cierre, "evidenciaIds": []}):
             self.assertEqual(self.cliente.post(ruta, json=incompleto, headers=self.auditor).status_code, 422)
-        self.assertEqual(self.cliente.post(ruta, json=cierre, headers=self.auditor).status_code, 201)
+        contenido_antes = fuente.read_bytes()
+        modificacion_antes = fuente.stat().st_mtime_ns
+        # Toda llamada MCP cruza el transporte stdio antes de que el servidor pueda denegar una escritura.
+        with patch.object(ClienteMcp, "_enviar", autospec=True,
+                          side_effect=AssertionError("El cierre humano no debe enviar mensajes MCP")) as enviar:
+            respuesta = self.cliente.post(ruta, json=cierre, headers=self.auditor)
+            enviar.assert_not_called()
+        self.assertEqual(respuesta.status_code, 201)
+        self.assertEqual(fuente.read_bytes(), contenido_antes)
+        self.assertEqual(fuente.stat().st_mtime_ns, modificacion_antes)
 
         historial = self.consultar("/hallazgos", auditoriaId=auditoria_id)["hallazgos"]
         b_cerrado = next(h for h in historial if h["hallazgoId"] == b["hallazgoId"])

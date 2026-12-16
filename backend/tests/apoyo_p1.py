@@ -97,10 +97,13 @@ class PruebaAuditoriaP1(TestCase):
                 self.fail("La operación de P1 no concluyó dentro del plazo de la prueba.")
             sleep(0.2)
 
-    def ejecutar_auditoria(self):
+    def ejecutar_auditoria(self, *, ruta_fuentes=RUTA_DATOS):
         auditoria_id = self.aceptar()
         self.enterContext(proceso(
-            "src.worker", stdout=subprocess.DEVNULL, entorno={"HUELLADATA_REINTENTOS_SEGUNDOS": "0,0"},
+            "src.worker", stdout=subprocess.DEVNULL, entorno={
+                "HUELLADATA_REINTENTOS_SEGUNDOS": "0,0",
+                "HUELLADATA_FUENTES_SINTETICAS": str(ruta_fuentes),
+            },
         ))
         auditoria = self.esperar(
             lambda: self.consultar(f"/auditorias/{auditoria_id}"),

@@ -1,0 +1,89 @@
+{
+  "inicio_utc": "2026-12-16T00:53:56.027516+00:00",
+  "fin_utc": "2026-12-16T01:03:55.989024+00:00",
+  "duracion_con_drenaje_s": 600.0009,
+  "corrida": "f3266666aa20420abff63ea94fe3eaf4",
+  "auditoria_semilla": "ba55e84f453b4a188f56ee83841715a1",
+  "solicitud_sintetica": {
+    "desde": "2026-11-01T00:00:00Z",
+    "hasta": "2026-11-02T00:00:00Z",
+    "fuentes": [
+      "crm",
+      "documental"
+    ]
+  },
+  "url": "http://api:8000",
+  "concurrencia_maxima": 128,
+  "timeout_s": 2.0,
+  "python": "3.12.16",
+  "httpx": "0.28.1",
+  "medicion": {
+    "requisito": "RNF-03",
+    "duracion_programada_s": 600,
+    "rps_objetivo": 22,
+    "previstas": 13200,
+    "filas": 13200,
+    "enviadas_en_ventana": 13200,
+    "sin_fila": 0,
+    "no_enviadas": 0,
+    "envios_tardios": 0,
+    "rps_efectivas": 22.0,
+    "exitos_en_ventana": 13160,
+    "exitos_en_drenaje": 0,
+    "rps_exitosas": 21.933333333333334,
+    "respuestas_con_codigo": 13160,
+    "respuestas_completas_para_percentiles": 13160,
+    "p95_ms": 76.1472,
+    "p99_ms": 192.0097,
+    "http_5xx": 0,
+    "http_5xx_pct": 0.0,
+    "timeouts": 40,
+    "retraso_planificador_max_ms": 30.2738,
+    "umbral_medido_cumplido": true,
+    "perfil_completo": true,
+    "por_ruta": {
+      "estado": {
+        "previstas_registradas": 5280,
+        "enviadas_en_ventana": 5280,
+        "codigos_http": {
+          "200": 5265
+        },
+        "exitos_en_ventana": 5265,
+        "exitos_en_drenaje": 0,
+        "no_enviadas": 0,
+        "envios_tardios": 0,
+        "incidencias": {
+          "timeout": 15
+        }
+      },
+      "trazas": {
+        "previstas_registradas": 5280,
+        "enviadas_en_ventana": 5280,
+        "codigos_http": {
+          "200": 5261
+        },
+        "exitos_en_ventana": 5261,
+        "exitos_en_drenaje": 0,
+        "no_enviadas": 0,
+        "envios_tardios": 0,
+        "incidencias": {
+          "timeout": 19
+        }
+      },
+      "encolar": {
+        "previstas_registradas": 2640,
+        "enviadas_en_ventana": 2640,
+        "codigos_http": {
+          "202": 2634
+        },
+        "exitos_en_ventana": 2634,
+        "exitos_en_drenaje": 0,
+        "no_enviadas": 0,
+        "envios_tardios": 0,
+        "incidencias": {
+          "timeout": 6
+        }
+      }
+    }
+  }
+}

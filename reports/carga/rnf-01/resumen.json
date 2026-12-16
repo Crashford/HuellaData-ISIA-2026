@@ -1,0 +1,83 @@
+{
+  "inicio_utc": "2026-12-16T00:42:30.268324+00:00",
+  "fin_utc": "2026-12-16T00:52:30.260369+00:00",
+  "duracion_con_drenaje_s": 600.0007,
+  "corrida": "43242a20892843dead0d38e737e651e5",
+  "auditoria_semilla": "e98373f9097041e8a833163ea5977587",
+  "solicitud_sintetica": {
+    "desde": "2026-11-01T00:00:00Z",
+    "hasta": "2026-11-02T00:00:00Z",
+    "fuentes": [
+      "crm",
+      "documental"
+    ]
+  },
+  "url": "http://api:8000",
+  "concurrencia_maxima": 128,
+  "timeout_s": 2.0,
+  "python": "3.12.16",
+  "httpx": "0.28.1",
+  "medicion": {
+    "requisito": "RNF-01",
+    "duracion_programada_s": 600,
+    "rps_objetivo": 20,
+    "previstas": 12000,
+    "filas": 12000,
+    "enviadas_en_ventana": 12000,
+    "sin_fila": 0,
+    "no_enviadas": 0,
+    "envios_tardios": 0,
+    "rps_efectivas": 20.0,
+    "exitos_en_ventana": 12000,
+    "exitos_en_drenaje": 0,
+    "rps_exitosas": 20.0,
+    "respuestas_con_codigo": 12000,
+    "respuestas_completas_para_percentiles": 12000,
+    "p95_ms": 56.0857,
+    "p99_ms": 79.2836,
+    "http_5xx": 0,
+    "http_5xx_pct": 0.0,
+    "timeouts": 0,
+    "retraso_planificador_max_ms": 3.7536,
+    "umbral_medido_cumplido": true,
+    "perfil_completo": true,
+    "por_ruta": {
+      "estado": {
+        "previstas_registradas": 4800,
+        "enviadas_en_ventana": 4800,
+        "codigos_http": {
+          "200": 4800
+        },
+        "exitos_en_ventana": 4800,
+        "exitos_en_drenaje": 0,
+        "no_enviadas": 0,
+        "envios_tardios": 0,
+        "incidencias": {}
+      },
+      "trazas": {
+        "previstas_registradas": 4800,
+        "enviadas_en_ventana": 4800,
+        "codigos_http": {
+          "200": 4800
+        },
+        "exitos_en_ventana": 4800,
+        "exitos_en_drenaje": 0,
+        "no_enviadas": 0,
+        "envios_tardios": 0,
+        "incidencias": {}
+      },
+      "encolar": {
+        "previstas_registradas": 2400,
+        "enviadas_en_ventana": 2400,
+        "codigos_http": {
+          "202": 2400
+        },
+        "exitos_en_ventana": 2400,
+        "exitos_en_drenaje": 0,
+        "no_enviadas": 0,
+        "envios_tardios": 0,
+        "incidencias": {}
+      }
+    }
+  }
+}

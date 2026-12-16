@@ -10,14 +10,16 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from apoyo import esquema_de_prueba
-from apoyo_p1 import ORGANIZACION, SOLICITUD, proceso
+from apoyo_p1 import DATOS, ORGANIZACION, RUTA_DATOS, SOLICITUD, proceso
+from src.auditoria.agente import ejecutar_trabajo
 from src.auditoria.motor import Estado, Evaluacion
 from src.auditoria.registro import (
     DetallesMcp, Referencia, listar_eventos, registrar_evento, registrar_resultado_mcp,
 )
 from src.auditoria.snapshot import IntegridadSnapshot, cargar_snapshot, guardar_evaluacion, listar_evaluaciones, sellar_snapshot
 from src.auditoria.trabajos import TrabajoPerdido, aceptar_auditoria, bloquear_trabajo, cargar_auditoria, reclamar_trabajo
-from src.integraciones.cobertura import AmbitoLectura, guardar_avance
+from src.integraciones.cliente_mcp import ClienteMcp, ErrorMcp
+from src.integraciones.cobertura import AmbitoLectura, cargar_cobertura, guardar_avance
 from src.persistencia import aplicar_migraciones, transaccion
 from src.seguridad import ErrorAcceso, Sesion
 
@@ -129,6 +131,47 @@ class TrabajosP1Tests(TestCase):
             conexion.execute("UPDATE snapshots_auditoria SET contenido = '{}'::jsonb")
         with self.assertRaises(IntegridadSnapshot):
             cargar_snapshot(ORGANIZACION, auditoria)
+
+    def test_crm_agota_reintentos_en_el_cursor_y_conserva_solo_la_pagina_confirmada(self):
+        auditoria_id = self.aceptar()
+        lectura = AmbitoLectura(ORGANIZACION, auditoria_id, "crm", "*", DESDE, HASTA)
+        primer_evento = min(DATOS["eventos"], key=lambda e: (datetime.fromisoformat(e["instante"]), e["eventoId"]))
+        esperados = [primer_evento["eventoId"]]
+        listar_real = ClienteMcp.listar_eventos
+        cursores_consultados = []
+        cursor_de_segunda_pagina = None
+
+        def listar_con_fallo(cliente, desde, hasta, *, cursor, limite):
+            nonlocal cursor_de_segunda_pagina
+            cursores_consultados.append(cursor)
+            if cursor is None:
+                pagina = listar_real(cliente, desde, hasta, cursor=cursor, limite=1)
+                cursor_de_segunda_pagina = pagina.siguienteCursor
+                return pagina
+            raise ErrorMcp("TIMEOUT")
+
+        pausas = (0, 0)
+        with patch.object(ClienteMcp, "listar_eventos", listar_con_fallo):
+            for esperado in ("REPROGRAMADO", "REPROGRAMADO", "COMPLETADA_PARCIAL"):
+                trabajo = reclamar_trabajo()
+                self.assertIsNotNone(trabajo)
+                self.assertEqual(ejecutar_trabajo(trabajo, RUTA_DATOS, pausas=pausas), esperado)
+
+        self.assertIsNotNone(cursor_de_segunda_pagina)
+        self.assertEqual(cursores_consultados, [None] + [cursor_de_segunda_pagina] * 3)
+        cobertura = cargar_cobertura(lectura)
+        self.assertEqual((cobertura.estado, cobertura.error_codigo), ("PARCIAL", "TIMEOUT"))
+        self.assertEqual(cobertura.cursor_confirmado, cursor_de_segunda_pagina)
+        self.assertEqual((cobertura.intentos, cobertura.fallos_consecutivos), (4, 3))
+        self.assertEqual([e["eventoId"] for e in cobertura.items], esperados)
+        snapshot = cargar_snapshot(ORGANIZACION, auditoria_id)
+        self.assertEqual([e["eventoId"] for e in snapshot.contenido["eventos"]], esperados)
+        traza = listar_eventos(ORGANIZACION, auditoria_id)
+        self.assertCountEqual(
+            [e["tipo_evento"] for e in traza if e["origen"] == "AGENTE"
+             and e["referencia_interna"]["id"] == cobertura.cobertura_id],
+            ["COBERTURA_PARCIAL", "REINTENTOS_AGOTADOS"],
+        )
 
     def test_worker_ejecuta_a_b_c_y_conserva_la_misma_referencia_de_cobertura(self):
         auditoria_id = self.aceptar()

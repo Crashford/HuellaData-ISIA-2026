@@ -1,0 +1,24 @@
+Git 13d592781950a6b56f029b8c52c6b6cc5a95b34a
+Docker 29.8.1
+Compose 5.5.1
+VM Docker 16 CPU; 16615940096 bytes RAM; linux/x86_64
+Fixture SHA256 5BD36BDAF7486CAE4AB4D2A4C26B70E28AAB35676D0281C005FBC8F8FC6CAF62
+Generador SHA256 75D312982D41FC053536D90774B7762A5F7A5C4A491233D326062973B07AB74D
+Name: fastapi
+Version: 0.168.1
+Name: uvicorn
+Version: 0.57.0
+Name: psycopg
+Version: 3.3.10
+postgres (PostgreSQL) 16.13
+/huelladata-e3-rnf01-api-1 image=sha256:28b099fac617c5abe3af2847a0bdb2f4013407e16d2ce2bf0b2e105f93181b1b nano_cpus=1500000000 memory_bytes=3221225472
+/huelladata-e3-rnf01-postgres-1 image=sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50 nano_cpus=1500000000 memory_bytes=3221225472
+/huelladata-e3-rnf01-worker-1 image=sha256:d8ad5439fe91dda3babc20dddfb99197d05d6a1a52de04d26058df95fe83a7da nano_cpus=500000000 memory_bytes=1073741824
+/huelladata-e3-rnf01-worker-2 image=sha256:d8ad5439fe91dda3babc20dddfb99197d05d6a1a52de04d26058df95fe83a7da nano_cpus=500000000 memory_bytes=1073741824
+Salida del generador: 0
+       estado       | count
+--------------------+-------
+ COMPLETADA_PARCIAL |   333
+ EN_CURSO           |   992
+ PENDIENTE          |  1076
+(3 rows)
