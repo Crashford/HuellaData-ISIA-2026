@@ -1,0 +1,7 @@
+{
+  "criterios": {
+    "LEG": {"puntaje": 2, "justificacion": "El nombre del caso permite identificar la conducta evaluada.", "anclas": ["P0017", "P0028"]},
+    "BOR": {"puntaje": 3, "justificacion": "Se prueban permutaciones del conflicto y la entrada con espacios.", "anclas": ["P0028", "P0032"]},
+    "ASE": {"puntaje": 3, "justificacion": "Se comparan titular y motivo completos en los tres resultados.", "anclas": ["P0017", "P0028", "P0033"]}
+  }
+}

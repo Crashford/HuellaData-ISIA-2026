@@ -1,0 +1,331 @@
+[
+  {
+    "tarea": "HD-001",
+    "criterio": "HD-001-C01",
+    "estado": "ejecutable",
+    "metodo_dataset": "asercion",
+    "comprobacion": "verificadores/piloto.py HD-001-C01"
+  },
+  {
+    "tarea": "HD-001",
+    "criterio": "HD-001-C02",
+    "estado": "ejecutable",
+    "metodo_dataset": "asercion",
+    "comprobacion": "verificadores/piloto.py HD-001-C02"
+  },
+  {
+    "tarea": "HD-001",
+    "criterio": "HD-001-C03",
+    "estado": "ejecutable",
+    "metodo_dataset": "asercion",
+    "comprobacion": "verificadores/piloto.py HD-001-C03"
+  },
+  {
+    "tarea": "HD-002",
+    "criterio": "HD-002-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-002",
+    "criterio": "HD-002-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-002",
+    "criterio": "HD-002-C03",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-003",
+    "criterio": "HD-003-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-003",
+    "criterio": "HD-003-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-003",
+    "criterio": "HD-003-C03",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-004",
+    "criterio": "HD-004-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-004",
+    "criterio": "HD-004-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-005",
+    "criterio": "HD-005-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-005",
+    "criterio": "HD-005-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-006",
+    "criterio": "HD-006-C01",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-006",
+    "criterio": "HD-006-C02",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-007",
+    "criterio": "HD-007-C01",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-007",
+    "criterio": "HD-007-C02",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-008",
+    "criterio": "HD-008-C01",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-008",
+    "criterio": "HD-008-C02",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-009",
+    "criterio": "HD-009-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-009",
+    "criterio": "HD-009-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-010",
+    "criterio": "HD-010-C01",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-010",
+    "criterio": "HD-010-C02",
+    "estado": "pendiente_insumo",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-011",
+    "criterio": "HD-011-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-011",
+    "criterio": "HD-011-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-012",
+    "criterio": "HD-012-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-012",
+    "criterio": "HD-012-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-013",
+    "criterio": "HD-013-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-013",
+    "criterio": "HD-013-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-014",
+    "criterio": "HD-014-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-014",
+    "criterio": "HD-014-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-015",
+    "criterio": "HD-015-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-015",
+    "criterio": "HD-015-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-016",
+    "criterio": "HD-016-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-016",
+    "criterio": "HD-016-C02",
+    "estado": "reservado_rubrica",
+    "metodo_dataset": "rubrica",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-017",
+    "criterio": "HD-017-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-017",
+    "criterio": "HD-017-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-017",
+    "criterio": "HD-017-C03",
+    "estado": "reservado_rubrica",
+    "metodo_dataset": "rubrica",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-018",
+    "criterio": "HD-018-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-018",
+    "criterio": "HD-018-C02",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-018",
+    "criterio": "HD-018-C03",
+    "estado": "reservado_rubrica",
+    "metodo_dataset": "rubrica",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-018",
+    "criterio": "HD-018-C04",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "asercion",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-019",
+    "criterio": "HD-019-C01",
+    "estado": "ejecutable",
+    "metodo_dataset": "asercion",
+    "comprobacion": "verificadores/piloto.py HD-019-C01"
+  },
+  {
+    "tarea": "HD-019",
+    "criterio": "HD-019-C02",
+    "estado": "ejecutable",
+    "metodo_dataset": "asercion",
+    "comprobacion": "verificadores/piloto.py HD-019-C02"
+  },
+  {
+    "tarea": "HD-019",
+    "criterio": "HD-019-C03",
+    "estado": "ejecutable",
+    "metodo_dataset": "rubrica",
+    "comprobacion": "verificadores/piloto.py HD-019-C03"
+  },
+  {
+    "tarea": "HD-020",
+    "criterio": "HD-020-C01",
+    "estado": "pendiente_automatizacion",
+    "metodo_dataset": "comando",
+    "comprobacion": null
+  },
+  {
+    "tarea": "HD-020",
+    "criterio": "HD-020-C02",
+    "estado": "reservado_rubrica",
+    "metodo_dataset": "rubrica",
+    "comprobacion": null
+  }
+]

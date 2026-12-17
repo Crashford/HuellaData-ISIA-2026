@@ -1,0 +1,7 @@
+{
+  "criterios": {
+    "LEG": {"puntaje": 2, "justificacion": "Los casos y la preparación se pueden seguir por su estructura.", "anclas": ["P0017"]},
+    "BOR": {"puntaje": 1, "justificacion": "Se preparan casos diferentes, pero no se verifica un resultado diferencial.", "anclas": ["P0028", "P0033"]},
+    "ASE": {"puntaje": 0, "justificacion": "Un objeto Identidad incorrecto sigue siendo distinto de None y pasaría estas aserciones.", "anclas": ["P0017", "P0028", "P0033"]}
+  }
+}

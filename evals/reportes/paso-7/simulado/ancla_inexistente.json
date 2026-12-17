@@ -1,0 +1,28 @@
+{
+  "fecha_utc": "2026-12-17T01:35:38.252429+00:00",
+  "modo": "simulado",
+  "tarea": "HD-001",
+  "protocolo_juez": "anclas-v2",
+  "revision_base": "ae67774acb6a74f43df4fac5892518446cd7313e",
+  "rubrica": "1.0.0",
+  "rubrica_sha256": "2f5bfd5f43b03c28b88d900f08b3d33234e73fe4245c9641a393f4ffe2dfa2e2",
+  "tipo_artefacto": "patch_pruebas",
+  "artefacto": {
+    "nombre": "hd-001-con-asserts.patch",
+    "sha256": "a2ad9c16b4155107bcb90a7c99cef9c466bb5fb09bfc2ed1242a758e1fe601e2"
+  },
+  "proveedor": "simulacion_local",
+  "modelo": "respuesta_preparada",
+  "modelo_version": null,
+  "llamada_intentada": false,
+  "estado": "respuesta_invalida",
+  "veredicto": null,
+  "criterios": [],
+  "detalle": "Ancla no localizada para LEG",
+  "determinista": {
+    "resultado": "aprobado",
+    "reporte": "evals/reportes/paso-6/hd-001-con-asserts/resultado.json"
+  },
+  "comparacion": "no_comparable",
+  "respuesta_simulada": "ancla_inexistente.json"
+}

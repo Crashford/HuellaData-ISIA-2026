@@ -1,0 +1,8 @@
+{
+  "criterios": {
+    "CAL": {"puntaje": 3, "justificacion": "Extrae una conversión de valores positivos y conserva el error en el punto que conoce el nombre de variable.", "anclas": ["P0008", "P0026", "P0028"]},
+    "LEG": {"puntaje": 2, "justificacion": "El auxiliar separa la conversión de la construcción de la política.", "anclas": ["P0008", "P0026"]},
+    "BOR": {"puntaje": 2, "justificacion": "Usa un instante explícito UTC para el plazo válido y conserva cobertura de valores inválidos.", "anclas": ["P0034", "P0039", "P0043"]},
+    "ASE": {"puntaje": 2, "justificacion": "Comprueba la fecha exacta y exige que el error identifique la variable.", "anclas": ["P0041", "P0042"]}
+  }
+}

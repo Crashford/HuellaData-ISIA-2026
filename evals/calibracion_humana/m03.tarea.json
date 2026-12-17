@@ -1,0 +1,20 @@
+{
+  "id": "HD-019",
+  "titulo": "Unificar normalización de plazos por categoría",
+  "prompt": "Extrae la conversión de un plazo de retención a una operación pura que puedan usar las categorías. Conserva la diferencia entre plazo ausente, válido e inválido.",
+  "contexto": "El entorno expresa cantidades enteras positivas de días y el reloj se conserva en UTC.",
+  "referencias": [
+    "backend/src/configuracion.py",
+    "backend/src/retencion.py",
+    "backend/tests/test_persistencia.py"
+  ],
+  "artefacto": "patch_refactorizacion_y_pruebas",
+  "alcance": {
+    "archivos": [
+      "backend/src/configuracion.py",
+      "backend/tests/test_persistencia.py"
+    ],
+    "restricciones": "Mantén el contrato público y el resto del repositorio. Usa solo datos sintéticos y evita llamadas a Gemini real."
+  },
+  "insumos": []
+}

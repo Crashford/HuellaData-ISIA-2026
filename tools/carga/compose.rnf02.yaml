@@ -1,0 +1,4 @@
+services:
+  worker:
+    volumes:
+      - ${HUELLADATA_RNF02_FIXTURE:?Define la ruta del fixture RNF-02}:/fixtures/auditoria_abc.json:ro

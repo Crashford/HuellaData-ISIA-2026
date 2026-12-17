@@ -1,0 +1,41 @@
+{
+  "version": "1.0.0",
+  "escala": {
+    "0": "Incumplimiento material o ausencia de una comprobación indispensable.",
+    "1": "Cumplimiento parcial con una brecha que puede cambiar la conducta evaluada.",
+    "2": "Cumple el criterio con evidencia suficiente para esta tarea.",
+    "3": "Cumple y aporta evidencia adicional pertinente que reduce ambigüedad o riesgo de regresión.",
+    "null": "No aplica al tipo de artefacto, según la lista de aplicabilidad."
+  },
+  "aprobacion": {"minimo_por_criterio_aplicable": 2},
+  "criterios": [
+    {
+      "id": "CAL",
+      "titulo": "Calidad y conservación del contrato del código",
+      "aplica_a": ["patch_codigo_y_pruebas", "patch_refactorizacion_y_pruebas"],
+      "observables": ["La responsabilidad afectada queda en el módulo autorizado.", "Las firmas, valores y errores públicos pertinentes se conservan o cambian solo según la tarea.", "El flujo evita duplicar decisiones o introducir efectos laterales fuera del requisito."],
+      "anclas": {"0": "Rompe la conducta o contrato central.", "1": "Conservación parcial o responsabilidad duplicada.", "2": "Mantiene el contrato y localiza la responsabilidad en el módulo previsto.", "3": "Además, muestra cómo se conserva una interacción relevante o se elimina una duplicación con evidencia concreta."}
+    },
+    {
+      "id": "LEG",
+      "titulo": "Legibilidad y mantenibilidad",
+      "aplica_a": ["patch_pruebas", "patch_codigo_y_pruebas", "patch_refactorizacion_y_pruebas"],
+      "observables": ["Nombres que describen entradas, operación y resultado.", "Flujo y preparación de pruebas permiten seguir el caso sin información implícita.", "La extracción de funciones aclara una responsabilidad y los comentarios aportan información."],
+      "anclas": {"0": "La intención o el flujo no se pueden recuperar del cambio.", "1": "Ambigüedad o complejidad evitable oculta parte de la intención.", "2": "Nombres y estructura permiten seguir la intención y el resultado.", "3": "La estructura hace explícita una decisión difícil y facilita mantenerla."}
+    },
+    {
+      "id": "BOR",
+      "titulo": "Casos borde y resultados esperados",
+      "aplica_a": ["patch_pruebas", "patch_codigo_y_pruebas", "patch_refactorizacion_y_pruebas"],
+      "observables": ["Los casos de la tarea varían las precondiciones que cambian el resultado.", "Se distinguen el borde o error relevante y un control positivo, cuando el contrato los define.", "Reloj, orden, organización o datos sintéticos se fijan cuando afectan el resultado."],
+      "anclas": {"0": "Falta el borde central.", "1": "Aparecen entradas de borde, pero falta un caso requerido o su resultado diferencial.", "2": "Cubre las precondiciones y resultados de borde requeridos.", "3": "Incluye un control adicional pertinente o demuestra invariancia ante una variación relevante."}
+    },
+    {
+      "id": "ASE",
+      "titulo": "Aserciones capaces de detectar resultados incorrectos",
+      "aplica_a": ["patch_pruebas", "patch_codigo_y_pruebas", "patch_refactorizacion_y_pruebas"],
+      "observables": ["Se afirma el valor, estado, código, motivo o referencia exigido por cada caso pertinente.", "La expectativa es independiente del resultado de la función bajo prueba.", "El mock aísla la dependencia y la prueba ejecuta la decisión que debe verificar."],
+      "anclas": {"0": "Aserción irrelevante que también pasaría con el resultado incorrecto, o mock trivial que sustituye la decisión y solo verifica lo que el propio mock devolvió.", "1": "Alguna aserción distingue comportamientos, pero el resultado central de algún caso queda sin verificar.", "2": "Las aserciones distinguen el resultado correcto de las alternativas incorrectas relevantes.", "3": "Además hay evidencia explícita de un control negativo o de valores erróneos distintos en escenarios relevantes."}
+    }
+  ]
+}

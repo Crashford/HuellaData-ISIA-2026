@@ -2,6 +2,8 @@
 
 Los objetivos se toman de los [requisitos de la Entrega 1](../../docs/specs/requisitos.md) y sus [escenarios Gherkin](../../docs/specs/features/no-funcionales.feature). Se mide por separado la latencia a 20 RPS y la capacidad a 22 RPS. Cada corrida tiene 600 s de llegadas y su propio proyecto, red y volumen PostgreSQL.
 
+El [ensayo RNF-02](RNF-02.md) mide la finalización del worker en una corrida independiente.
+
 ## Perfil
 
 | Peso | Ruta | Respuesta que cuenta como éxito |

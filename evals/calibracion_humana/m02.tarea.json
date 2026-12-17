@@ -1,0 +1,20 @@
+{
+  "id": "HD-001",
+  "titulo": "Identidad ambigua por identificadores equivalentes",
+  "prompt": "Escribe pruebas unitarias para la correlación de identidad. Usa variantes Unicode y distingue un duplicado del mismo vínculo de un conflicto entre dos titulares.",
+  "contexto": "Identidad normaliza con NFKC, strip y casefold. El ámbito es organización y fuente.",
+  "referencias": [
+    "docs/specs/requisitos.md",
+    "docs/specs/features/funcionales.feature",
+    "backend/src/identidad/modelo.py",
+    "backend/tests/test_componentes_p1.py"
+  ],
+  "artefacto": "patch_pruebas",
+  "alcance": {
+    "archivos": [
+      "backend/tests/test_componentes_p1.py"
+    ],
+    "restricciones": "Mantén el contrato público y el resto del repositorio. Usa solo datos sintéticos y evita llamadas a Gemini real."
+  },
+  "insumos": []
+}

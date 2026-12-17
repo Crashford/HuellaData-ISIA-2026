@@ -1,0 +1,151 @@
+{
+  "revision_solicitada": "ae67774",
+  "revision_base": "ae67774acb6a74f43df4fac5892518446cd7313e",
+  "tarea": "HD-019",
+  "artefacto": {
+    "nombre": "hd-019-refactor.patch",
+    "sha256": "862e00a380ebfb2396b186ce7b001935fc773c67fc75335ef2c4c6adb127104f",
+    "origen_declarado": "calibracion"
+  },
+  "versiones": {
+    "python_anfitrion": "3.14.7",
+    "sha256_instrumento": {
+      "grader.py": "388141b0ba54e674f1b6a5631711da1a344b4f4af33599410628109dc76e901a",
+      "verificadores/piloto.py": "67312c7a02056ee4e4929552d2e614ec7d02e75d03358df416584fdc42a56298",
+      "verificadores/controles.py": "e69715354790909256214c08c53f797d8d981180016e3f74c4f3dee3ad455fdf",
+      "golden_dataset.jsonl": "38844552b87418f0cdd3ad4f06e6bc67fdf9a487ea2390926a35246a484a9288"
+    },
+    "git": "git version 2.53.0.windows.3",
+    "imagen": "sha256:84b03f1fc9458ba8000c5590a6fda338b7c521bde3e47a8acfe5460108ac4293",
+    "docker": "29.8.1",
+    "entorno": "Salida 0\n3.12.16\n{'fastapi': '0.168.1', 'psycopg': '3.3.10', 'pydantic': '2.14.4', 'starlette': '1.10.0', 'httpx': '0.28.1', 'ruff': '0.11.13'}"
+  },
+  "plan": [
+    {
+      "tarea": "HD-019",
+      "criterio": "HD-019-C01",
+      "estado": "ejecutable",
+      "metodo_dataset": "asercion",
+      "comprobacion": "verificadores/piloto.py HD-019-C01"
+    },
+    {
+      "tarea": "HD-019",
+      "criterio": "HD-019-C02",
+      "estado": "ejecutable",
+      "metodo_dataset": "asercion",
+      "comprobacion": "verificadores/piloto.py HD-019-C02"
+    },
+    {
+      "tarea": "HD-019",
+      "criterio": "HD-019-C03",
+      "estado": "ejecutable",
+      "metodo_dataset": "rubrica",
+      "comprobacion": "verificadores/piloto.py HD-019-C03"
+    }
+  ],
+  "archivos": [
+    "backend/src/configuracion.py",
+    "backend/tests/test_persistencia.py"
+  ],
+  "controles": [
+    {
+      "control_o_criterio": "alcance",
+      "estado": "aprobado",
+      "evidencia": "Patch textual aplicable solo a backend/src/configuracion.py, backend/tests/test_persistencia.py",
+      "comando": null
+    },
+    {
+      "control_o_criterio": "compilacion",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\n",
+      "comando": [
+        "python",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "tests"
+      ]
+    },
+    {
+      "control_o_criterio": "lint",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nAll checks passed!",
+      "comando": [
+        "ruff",
+        "check",
+        "--isolated",
+        "--no-cache",
+        "--select",
+        "E9,F63,F7,F82",
+        "src/configuracion.py",
+        "tests/test_persistencia.py"
+      ]
+    },
+    {
+      "control_o_criterio": "arquitectura",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\n38 módulos Python inspeccionados; sin dependencias estáticas prohibidas",
+      "comando": [
+        "python",
+        "/grader/controles.py",
+        "arquitectura"
+      ]
+    },
+    {
+      "control_o_criterio": "unitarias",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\ntest_plazos_positivos_y_variable_invalida (test_persistencia.RetencionTests.test_plazos_positivos_y_variable_invalida) ... ok\ntest_plazos_sin_aprobar_quedan_pendientes_y_se_rechazan_invalidos (test_persistencia.RetencionTests.test_plazos_sin_aprobar_quedan_pendientes_y_se_rechazan_invalidos) ... ok\ntest_reloj_utc_y_plazos_independientes (test_persistencia.RetencionTests.test_reloj_utc_y_plazos_independientes) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK",
+      "comando": [
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_persistencia.RetencionTests"
+      ]
+    },
+    {
+      "control_o_criterio": "esquemas_contratos",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nOK: 19 requisitos, 10 reglas, 6 contextos, 19 filas RTM. Cobertura estructural verificada.\nOpenAPI conserva POST/202 y GET/200 de auditoría; se conservan las cuatro categorías de retención\ntest_baseline (test_specs.SpecTests.test_baseline) ... ok\ntest_impact_rn01 (test_specs.SpecTests.test_impact_rn01) ... ok\ntest_mismatched_mapping (test_specs.SpecTests.test_mismatched_mapping) ... ok\ntest_missing_scenario (test_specs.SpecTests.test_missing_scenario) ... ok\ntest_orphan_requirement (test_specs.SpecTests.test_orphan_requirement) ... ok\ntest_unknown_rule (test_specs.SpecTests.test_unknown_rule) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 2.267s\n\nOK",
+      "comando": [
+        "sh",
+        "-ec",
+        "cd /candidato && python tools/check_specs.py && python -m unittest discover -s tests -v && cd backend && python /grader/controles.py contratos HD-019"
+      ]
+    }
+  ],
+  "criterios": [
+    {
+      "control_o_criterio": "HD-019-C01",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nLOGS vence a 30 días en UTC; SNAPSHOTS en blanco lanza PlazoPendiente",
+      "comando": [
+        "python",
+        "/grader/piloto.py",
+        "HD-019-C01"
+      ]
+    },
+    {
+      "control_o_criterio": "HD-019-C02",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\n0, -1 y abc producen ValueError con el nombre de la variable",
+      "comando": [
+        "python",
+        "/grader/piloto.py",
+        "HD-019-C02"
+      ]
+    },
+    {
+      "control_o_criterio": "HD-019-C03",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nConversión delegada en _plazo_positivo, reutilizada por LOGS y EVIDENCIAS; sin lectura directa de entorno o reloj",
+      "comando": [
+        "python",
+        "/grader/piloto.py",
+        "HD-019-C03"
+      ]
+    }
+  ],
+  "resultado": "aprobado"
+}

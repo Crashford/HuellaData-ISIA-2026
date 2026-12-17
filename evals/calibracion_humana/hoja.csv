@@ -1,0 +1,4 @@
+muestra,tarea,revision_base,artefacto_sha256,rubrica,rubrica_sha256,tipo_artefacto,estado,tipo_revision,revisor,fecha,resolucion,CAL,evidencia_CAL,LEG,evidencia_LEG,BOR,evidencia_BOR,ASE,evidencia_ASE
+m01,HD-001,ae67774acb6a74f43df4fac5892518446cd7313e,a2ad9c16b4155107bcb90a7c99cef9c466bb5fb09bfc2ed1242a758e1fe601e2,1.0.0,2f5bfd5f43b03c28b88d900f08b3d33234e73fe4245c9641a393f4ffe2dfa2e2,patch_pruebas,,,,,,,,,,,,,
+m02,HD-001,ae67774acb6a74f43df4fac5892518446cd7313e,a691ad1a9d766573c28fa38e84767f4989dc417f417191d54d02e276be5ea483,1.0.0,2f5bfd5f43b03c28b88d900f08b3d33234e73fe4245c9641a393f4ffe2dfa2e2,patch_pruebas,,,,,,,,,,,,,
+m03,HD-019,ae67774acb6a74f43df4fac5892518446cd7313e,862e00a380ebfb2396b186ce7b001935fc773c67fc75335ef2c4c6adb127104f,1.0.0,2f5bfd5f43b03c28b88d900f08b3d33234e73fe4245c9641a393f4ffe2dfa2e2,patch_refactorizacion_y_pruebas,,,,,,,,,,,,,

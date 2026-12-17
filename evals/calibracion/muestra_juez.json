@@ -1,0 +1,8 @@
+{
+  "revision_base": "ae67774acb6a74f43df4fac5892518446cd7313e",
+  "muestras": [
+    {"muestra": "m01", "tarea": "HD-001", "patch": "hd-001-con-asserts.patch"},
+    {"muestra": "m02", "tarea": "HD-001", "patch": "hd-001-asserts-irrelevantes.patch"},
+    {"muestra": "m03", "tarea": "HD-019", "patch": "hd-019-refactor.patch"}
+  ]
+}

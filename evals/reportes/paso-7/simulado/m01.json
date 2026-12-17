@@ -1,0 +1,98 @@
+{
+  "fecha_utc": "2026-12-17T01:35:35.767461+00:00",
+  "modo": "simulado",
+  "tarea": "HD-001",
+  "protocolo_juez": "anclas-v2",
+  "revision_base": "ae67774acb6a74f43df4fac5892518446cd7313e",
+  "rubrica": "1.0.0",
+  "rubrica_sha256": "2f5bfd5f43b03c28b88d900f08b3d33234e73fe4245c9641a393f4ffe2dfa2e2",
+  "tipo_artefacto": "patch_pruebas",
+  "artefacto": {
+    "nombre": "hd-001-con-asserts.patch",
+    "sha256": "a2ad9c16b4155107bcb90a7c99cef9c466bb5fb09bfc2ed1242a758e1fe601e2"
+  },
+  "proveedor": "simulacion_local",
+  "modelo": "respuesta_preparada",
+  "modelo_version": null,
+  "llamada_intentada": false,
+  "estado": "evaluado",
+  "veredicto": "aprobado",
+  "criterios": [
+    {
+      "id": "CAL",
+      "puntaje": null,
+      "justificacion": "No aplica al tipo patch_pruebas según la rúbrica.",
+      "evidencia": []
+    },
+    {
+      "id": "LEG",
+      "puntaje": 2,
+      "justificacion": "El nombre del caso permite identificar la conducta evaluada.",
+      "evidencia": [
+        {
+          "ancla": "P0017",
+          "ruta": "artefacto.patch",
+          "linea": 17,
+          "cita": "+        self.assertEqual(resultado, Identidad(\"T1\"))"
+        },
+        {
+          "ancla": "P0028",
+          "ruta": "artefacto.patch",
+          "linea": 28,
+          "cita": "+                self.assertEqual(resultado, Identidad(None, \"IDENTIDAD_AMBIGUA\"))"
+        }
+      ]
+    },
+    {
+      "id": "BOR",
+      "puntaje": 3,
+      "justificacion": "Se prueban permutaciones del conflicto y la entrada con espacios.",
+      "evidencia": [
+        {
+          "ancla": "P0028",
+          "ruta": "artefacto.patch",
+          "linea": 28,
+          "cita": "+                self.assertEqual(resultado, Identidad(None, \"IDENTIDAD_AMBIGUA\"))"
+        },
+        {
+          "ancla": "P0032",
+          "ruta": "artefacto.patch",
+          "linea": 32,
+          "cita": "+        resultado = correlacionar(\"ORG-A\", \"crm\", \"   \", vinculos)"
+        }
+      ]
+    },
+    {
+      "id": "ASE",
+      "puntaje": 3,
+      "justificacion": "Se comparan titular y motivo completos en los tres resultados.",
+      "evidencia": [
+        {
+          "ancla": "P0017",
+          "ruta": "artefacto.patch",
+          "linea": 17,
+          "cita": "+        self.assertEqual(resultado, Identidad(\"T1\"))"
+        },
+        {
+          "ancla": "P0028",
+          "ruta": "artefacto.patch",
+          "linea": 28,
+          "cita": "+                self.assertEqual(resultado, Identidad(None, \"IDENTIDAD_AMBIGUA\"))"
+        },
+        {
+          "ancla": "P0033",
+          "ruta": "artefacto.patch",
+          "linea": 33,
+          "cita": "+        self.assertEqual(resultado, Identidad(None, \"IDENTIDAD_NO_CONFIRMADA\"))"
+        }
+      ]
+    }
+  ],
+  "detalle": null,
+  "determinista": {
+    "resultado": "aprobado",
+    "reporte": "evals/reportes/paso-6/hd-001-con-asserts/resultado.json"
+  },
+  "comparacion": "no_comparable",
+  "respuesta_simulada": "m01.json"
+}

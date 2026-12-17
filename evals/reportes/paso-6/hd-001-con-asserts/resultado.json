@@ -1,0 +1,149 @@
+{
+  "revision_solicitada": "ae67774",
+  "revision_base": "ae67774acb6a74f43df4fac5892518446cd7313e",
+  "tarea": "HD-001",
+  "artefacto": {
+    "nombre": "hd-001-con-asserts.patch",
+    "sha256": "a2ad9c16b4155107bcb90a7c99cef9c466bb5fb09bfc2ed1242a758e1fe601e2",
+    "origen_declarado": "calibracion"
+  },
+  "versiones": {
+    "python_anfitrion": "3.14.7",
+    "sha256_instrumento": {
+      "grader.py": "388141b0ba54e674f1b6a5631711da1a344b4f4af33599410628109dc76e901a",
+      "verificadores/piloto.py": "67312c7a02056ee4e4929552d2e614ec7d02e75d03358df416584fdc42a56298",
+      "verificadores/controles.py": "e69715354790909256214c08c53f797d8d981180016e3f74c4f3dee3ad455fdf",
+      "golden_dataset.jsonl": "38844552b87418f0cdd3ad4f06e6bc67fdf9a487ea2390926a35246a484a9288"
+    },
+    "git": "git version 2.53.0.windows.3",
+    "imagen": "sha256:84b03f1fc9458ba8000c5590a6fda338b7c521bde3e47a8acfe5460108ac4293",
+    "docker": "29.8.1",
+    "entorno": "Salida 0\n3.12.16\n{'fastapi': '0.168.1', 'psycopg': '3.3.10', 'pydantic': '2.14.4', 'starlette': '1.10.0', 'httpx': '0.28.1', 'ruff': '0.11.13'}"
+  },
+  "plan": [
+    {
+      "tarea": "HD-001",
+      "criterio": "HD-001-C01",
+      "estado": "ejecutable",
+      "metodo_dataset": "asercion",
+      "comprobacion": "verificadores/piloto.py HD-001-C01"
+    },
+    {
+      "tarea": "HD-001",
+      "criterio": "HD-001-C02",
+      "estado": "ejecutable",
+      "metodo_dataset": "asercion",
+      "comprobacion": "verificadores/piloto.py HD-001-C02"
+    },
+    {
+      "tarea": "HD-001",
+      "criterio": "HD-001-C03",
+      "estado": "ejecutable",
+      "metodo_dataset": "asercion",
+      "comprobacion": "verificadores/piloto.py HD-001-C03"
+    }
+  ],
+  "archivos": [
+    "backend/tests/test_componentes_p1.py"
+  ],
+  "controles": [
+    {
+      "control_o_criterio": "alcance",
+      "estado": "aprobado",
+      "evidencia": "Patch textual aplicable solo a backend/tests/test_componentes_p1.py",
+      "comando": null
+    },
+    {
+      "control_o_criterio": "compilacion",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\n",
+      "comando": [
+        "python",
+        "-m",
+        "compileall",
+        "-q",
+        "src",
+        "tests"
+      ]
+    },
+    {
+      "control_o_criterio": "lint",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nAll checks passed!",
+      "comando": [
+        "ruff",
+        "check",
+        "--isolated",
+        "--no-cache",
+        "--select",
+        "E9,F63,F7,F82",
+        "tests/test_componentes_p1.py"
+      ]
+    },
+    {
+      "control_o_criterio": "arquitectura",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\n38 módulos Python inspeccionados; sin dependencias estáticas prohibidas",
+      "comando": [
+        "python",
+        "/grader/controles.py",
+        "arquitectura"
+      ]
+    },
+    {
+      "control_o_criterio": "unitarias",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\n/usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\ntest_autorizacion_posterior_y_fin_exclusivo (test_componentes_p1.IdentidadYAutorizacionTests.test_autorizacion_posterior_y_fin_exclusivo) ... ok\ntest_fecha_desconocida_no_se_rellena (test_componentes_p1.IdentidadYAutorizacionTests.test_fecha_desconocida_no_se_rellena) ... ok\ntest_identidad_ambigua_no_atribuye_evento_y_respeta_ambito (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_ambigua_no_atribuye_evento_y_respeta_ambito) ... ok\ntest_identidad_golden_ambigua_en_ambos_ordenes (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_ambigua_en_ambos_ordenes) ... ok\ntest_identidad_golden_duplicados_y_ambitos (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_duplicados_y_ambitos) ... ok\ntest_identidad_golden_identificador_vacio (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_identificador_vacio) ... ok\ntest_revocacion_vigente_desde_el_instante_efectivo (test_componentes_p1.IdentidadYAutorizacionTests.test_revocacion_vigente_desde_el_instante_efectivo) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nOK",
+      "comando": [
+        "python",
+        "-m",
+        "unittest",
+        "-v",
+        "test_componentes_p1.IdentidadYAutorizacionTests"
+      ]
+    },
+    {
+      "control_o_criterio": "esquemas_contratos",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nOK: 19 requisitos, 10 reglas, 6 contextos, 19 filas RTM. Cobertura estructural verificada.\nOpenAPI conserva POST/202 y GET/200 de auditoría; Identidad conserva titular_id y motivo\ntest_baseline (test_specs.SpecTests.test_baseline) ... ok\ntest_impact_rn01 (test_specs.SpecTests.test_impact_rn01) ... ok\ntest_mismatched_mapping (test_specs.SpecTests.test_mismatched_mapping) ... ok\ntest_missing_scenario (test_specs.SpecTests.test_missing_scenario) ... ok\ntest_orphan_requirement (test_specs.SpecTests.test_orphan_requirement) ... ok\ntest_unknown_rule (test_specs.SpecTests.test_unknown_rule) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 2.263s\n\nOK",
+      "comando": [
+        "sh",
+        "-ec",
+        "cd /candidato && python tools/check_specs.py && python -m unittest discover -s tests -v && cd backend && python /grader/controles.py contratos HD-001"
+      ]
+    }
+  ],
+  "criterios": [
+    {
+      "control_o_criterio": "HD-001-C01",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nComportamiento correcto: 3 pruebas candidatas aprobadas\nDetectado duplicado: activaciones=1, aserciones fallidas=1; test_identidad_golden_duplicados_y_ambitos (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_duplicados_y_ambitos)\nDetectado organizacion: activaciones=1, aserciones fallidas=1; test_identidad_golden_duplicados_y_ambitos (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_duplicados_y_ambitos)\nDetectado fuente: activaciones=1, aserciones fallidas=1; test_identidad_golden_duplicados_y_ambitos (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_duplicados_y_ambitos)\nDetectado titular_distinto: activaciones=1, aserciones fallidas=1; test_identidad_golden_duplicados_y_ambitos (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_duplicados_y_ambitos)\nDetectado motivo_con_titular: activaciones=1, aserciones fallidas=1; test_identidad_golden_duplicados_y_ambitos (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_duplicados_y_ambitos)\n/usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa",
+      "comando": [
+        "python",
+        "/grader/piloto.py",
+        "HD-001-C01"
+      ]
+    },
+    {
+      "control_o_criterio": "HD-001-C02",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nComportamiento correcto: 3 pruebas candidatas aprobadas\nDetectado T1_primero: activaciones=1, aserciones fallidas=1; test_identidad_golden_ambigua_en_ambos_ordenes (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_ambigua_en_ambos_ordenes) (orden=(VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' ＡＢＣ-1 ', titular_id='T1'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo='abc-1', titular_id='T1'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' abc-1 ', titular_id='T2')))\nDetectado T2_primero: activaciones=1, aserciones fallidas=1; test_identidad_golden_ambigua_en_ambos_ordenes (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_ambigua_en_ambos_ordenes) (orden=(VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' abc-1 ', titular_id='T2'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo='abc-1', titular_id='T1'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' ＡＢＣ-1 ', titular_id='T1')))\nDetectado T1_primero_otro_motivo: activaciones=1, aserciones fallidas=1; test_identidad_golden_ambigua_en_ambos_ordenes (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_ambigua_en_ambos_ordenes) (orden=(VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' ＡＢＣ-1 ', titular_id='T1'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo='abc-1', titular_id='T1'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' abc-1 ', titular_id='T2')))\nDetectado T2_primero_otro_motivo: activaciones=1, aserciones fallidas=1; test_identidad_golden_ambigua_en_ambos_ordenes (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_ambigua_en_ambos_ordenes) (orden=(VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' abc-1 ', titular_id='T2'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo='abc-1', titular_id='T1'), VinculoOrigen(org_id='ORG-A', fuente_id='crm', id_externo=' ＡＢＣ-1 ', titular_id='T1')))\n/usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa",
+      "comando": [
+        "python",
+        "/grader/piloto.py",
+        "HD-001-C02"
+      ]
+    },
+    {
+      "control_o_criterio": "HD-001-C03",
+      "estado": "aprobado",
+      "evidencia": "Salida 0\nComportamiento correcto: 3 pruebas candidatas aprobadas\nDetectado vacio: activaciones=1, aserciones fallidas=1; test_identidad_golden_identificador_vacio (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_identificador_vacio)\nDetectado vacio_atribuido: activaciones=1, aserciones fallidas=1; test_identidad_golden_identificador_vacio (test_componentes_p1.IdentidadYAutorizacionTests.test_identidad_golden_identificador_vacio)\n/usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa",
+      "comando": [
+        "python",
+        "/grader/piloto.py",
+        "HD-001-C03"
+      ]
+    }
+  ],
+  "resultado": "aprobado"
+}

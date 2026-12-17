@@ -1,0 +1,61 @@
+{
+  "estado": "pendiente",
+  "rubrica": "1.0.0",
+  "muestras_planificadas": 3,
+  "reportes_modelo_reales_validos": 3,
+  "muestras_con_revision_individual": 0,
+  "pares_evaluables": 0,
+  "veredicto": {
+    "coinciden": 0,
+    "denominador": 0,
+    "proporcion": null
+  },
+  "criterios": {
+    "CAL": {
+      "coinciden": 0,
+      "denominador": 0,
+      "proporcion": null,
+      "no_aplica_ambos": 0,
+      "no_aplica_solo_uno": 0
+    },
+    "LEG": {
+      "coinciden": 0,
+      "denominador": 0,
+      "proporcion": null,
+      "no_aplica_ambos": 0,
+      "no_aplica_solo_uno": 0
+    },
+    "BOR": {
+      "coinciden": 0,
+      "denominador": 0,
+      "proporcion": null,
+      "no_aplica_ambos": 0,
+      "no_aplica_solo_uno": 0
+    },
+    "ASE": {
+      "coinciden": 0,
+      "denominador": 0,
+      "proporcion": null,
+      "no_aplica_ambos": 0,
+      "no_aplica_solo_uno": 0
+    }
+  },
+  "estados_por_muestra": {
+    "m01": {
+      "revision_humana": "sin_revision_individual",
+      "modelo_real_valido": true,
+      "registro_humano": []
+    },
+    "m02": {
+      "revision_humana": "sin_revision_individual",
+      "modelo_real_valido": true,
+      "registro_humano": []
+    },
+    "m03": {
+      "revision_humana": "sin_revision_individual",
+      "modelo_real_valido": true,
+      "registro_humano": []
+    }
+  },
+  "pares": []
+}

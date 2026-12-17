@@ -1,0 +1,1522 @@
+{
+  "organizacionId": "ORG-SIM",
+  "solicitud": {
+    "desde": "2026-11-01T00:00:00Z",
+    "hasta": "2026-11-02T00:00:00Z",
+    "fuentes": [
+      "crm",
+      "documental"
+    ]
+  },
+  "eventos": [
+    {
+      "eventoId": "RNF02-EV-000",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:00:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-000",
+        "localizador": "crm/RNF02-CRM-000",
+        "hash": "7d7bc70fb7e91c85bd9ece7029b2cedbe1c0deecec960181494ca1d1ab6a458e"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-001",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:01:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-001",
+        "localizador": "crm/RNF02-CRM-001",
+        "hash": "8cd60f75ccceb261940ce080736a98c80933d2b788ec29f9414143e831907235"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-002",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:02:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-002",
+        "localizador": "crm/RNF02-CRM-002",
+        "hash": "b9d9f827c5d801986b96dce1c605d2cc7e74ad15fc5241ed8d4d1d75988cda37"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-003",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:03:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-003",
+        "localizador": "crm/RNF02-CRM-003",
+        "hash": "3efe09404cf91a10bd00afa3f2d1d4c1e109bfa62ced9698ada22f23f33058a8"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-004",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:04:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-004",
+        "localizador": "crm/RNF02-CRM-004",
+        "hash": "7597c5e1cc5b0356b1569de7845832a647fecde6998fd122f45cff3f67f41a08"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-005",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:05:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-005",
+        "localizador": "crm/RNF02-CRM-005",
+        "hash": "7c080c9307e301453d94a2c55e7b05e25aea4168c16a5bc39f4548668927aa59"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-006",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:06:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-006",
+        "localizador": "crm/RNF02-CRM-006",
+        "hash": "d4d104e06ab71fd67515531d9ebe24bc63c9c5a340fa85ced6c83468645300d3"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-007",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:07:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-007",
+        "localizador": "crm/RNF02-CRM-007",
+        "hash": "9123443e9476383467ad73f7d510f16c0afe74a0999482268d1fdefe8861131c"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-008",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:08:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-008",
+        "localizador": "crm/RNF02-CRM-008",
+        "hash": "2783466bbe65108b26369d22e763b8341cfce3386f8f178825fb04c8dc095183"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-009",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:09:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-009",
+        "localizador": "crm/RNF02-CRM-009",
+        "hash": "02b3882441789739ebd3652d3c7a89976ec0ab7bddc5d3c05237eb72805f01f3"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-010",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:10:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-010",
+        "localizador": "crm/RNF02-CRM-010",
+        "hash": "e1cbf55de7eb460ead2bef2cdaaf43bdae97089e33a4faa483d5ad995057ce15"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-011",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:11:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-011",
+        "localizador": "crm/RNF02-CRM-011",
+        "hash": "3248e9127c8bd180d19f05b995f22ffcb14bad40963417da7cbc9da7513fefe4"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-012",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:12:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-012",
+        "localizador": "crm/RNF02-CRM-012",
+        "hash": "70f4ee67298acefe1c12182012c36bdec07b3adc89c3673549fc4a3b0993154c"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-013",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:13:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-013",
+        "localizador": "crm/RNF02-CRM-013",
+        "hash": "fad5cfa984a054592da39ebd39ad5a2d16df714325c63ae68f9e8c553094a1cc"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-014",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:14:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-014",
+        "localizador": "crm/RNF02-CRM-014",
+        "hash": "606e24a42e089c06d83757d03a6998dd639b04e6a995c18835b9531b0b6544a5"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-015",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:15:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-015",
+        "localizador": "crm/RNF02-CRM-015",
+        "hash": "6792c25c4d78d2d965e09f7a539944739f25d4ae07c18d245c8363a7ee9092c7"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-016",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:16:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-016",
+        "localizador": "crm/RNF02-CRM-016",
+        "hash": "cf24879e1c769d0aaf473e4dd4151c31814b19678769a4a29c0420c4cf0c0379"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-017",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:17:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-017",
+        "localizador": "crm/RNF02-CRM-017",
+        "hash": "8d01855a3e09f3be39762f549a008c0cf835c8b94b49daa33971f310790da330"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-018",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:18:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-018",
+        "localizador": "crm/RNF02-CRM-018",
+        "hash": "1edebadb1d350c231eaec13ff50b33d6a5d98207603e3fda6904313dfc3e6f92"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-019",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:19:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-019",
+        "localizador": "crm/RNF02-CRM-019",
+        "hash": "75f0b28b8471c24b0cc35ef830b1f08c5a93adf2f44b18a88f94fc2ed36f5126"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-020",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:20:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-020",
+        "localizador": "crm/RNF02-CRM-020",
+        "hash": "24c58d141ee2e5f1b6cb77dca1918ea4b4d7b5b4b649007e05c5055befe54bea"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-021",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:21:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-021",
+        "localizador": "crm/RNF02-CRM-021",
+        "hash": "6e5931c921487ff345679e72c327dae0eec93dc469808739a8b95835737c77d8"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-022",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:22:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-022",
+        "localizador": "crm/RNF02-CRM-022",
+        "hash": "18e2c83d926b747cd77502334b60a130374d9a02f4ea070708c3439a143344ad"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-023",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:23:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-023",
+        "localizador": "crm/RNF02-CRM-023",
+        "hash": "bc1ac1e7e3e6e0691ee478fb7dc699fe80e0429ab852d34b15c1953d73647085"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-024",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:24:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-024",
+        "localizador": "crm/RNF02-CRM-024",
+        "hash": "7e65fde39a934b34357fdc75c186c2314f2ea85a4b477441eb587f6a8dc334d2"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-025",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:25:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-025",
+        "localizador": "crm/RNF02-CRM-025",
+        "hash": "68b9098efde72659ccf34eb251adde6345b369d0ac7a818294ee6ed1e31841fd"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-026",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:26:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-026",
+        "localizador": "crm/RNF02-CRM-026",
+        "hash": "f6052b6452f677b991c624f71cf02067c3c6fb1ff921f084c4fdbd3e877ece0e"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-027",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:27:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-027",
+        "localizador": "crm/RNF02-CRM-027",
+        "hash": "34eb57bd03aa7f24f97d070b065e1525e1ecdb757c4139144b96397601882ab9"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-028",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:28:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-028",
+        "localizador": "crm/RNF02-CRM-028",
+        "hash": "86044d3ffa268de03ad4401db2d9ea81a6f3bea60a644581336125f89bde8d8a"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-029",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:29:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-029",
+        "localizador": "crm/RNF02-CRM-029",
+        "hash": "92592b07809f6fa1347fedcf61364c04a750da83fa236a2162408098a5523565"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-030",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:30:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-030",
+        "localizador": "crm/RNF02-CRM-030",
+        "hash": "8f1ea67842aaccc91e36547e1853ebd96afe88aba795ef655c3600468a38d21f"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-031",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:31:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-031",
+        "localizador": "crm/RNF02-CRM-031",
+        "hash": "15ebeef92101f74c26b05eae0f70dce59698ae57cd8041ae4da498516a6e241b"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-032",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:32:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-032",
+        "localizador": "crm/RNF02-CRM-032",
+        "hash": "20a406675f4bc77921c2e7af903c921db31f8467b1a91e0388d624d196dfd8dd"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-033",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:33:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-033",
+        "localizador": "crm/RNF02-CRM-033",
+        "hash": "59aff18b33cbffd0a32ba87b4357eaacc85ef52f0803fc1caa839a4b0d23acfe"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-034",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:34:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-034",
+        "localizador": "crm/RNF02-CRM-034",
+        "hash": "294589295222a5ced5a3d0054d055d3c4114547facd7360e8d23f7939706ad1b"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-035",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:35:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-035",
+        "localizador": "crm/RNF02-CRM-035",
+        "hash": "c89c79b533229418b9fcc94eef45843d324c7ac40c960dd1a370748c1b371d33"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-036",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:36:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-036",
+        "localizador": "crm/RNF02-CRM-036",
+        "hash": "831f3ad2d6c3ee193063cd69d5175bf0e8e18067db40dc1aaf31a3e3800bfd84"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-037",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:37:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-037",
+        "localizador": "crm/RNF02-CRM-037",
+        "hash": "31108016653cbab08eb62c8396820b01545609c6a21eee6efa62620a1d6c436b"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-038",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:38:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-038",
+        "localizador": "crm/RNF02-CRM-038",
+        "hash": "40ad94362070a3c97b476e646fafddbea7515174fb4fd1c4206e4989335b1e37"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-039",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:39:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-039",
+        "localizador": "crm/RNF02-CRM-039",
+        "hash": "fdfd4045d67261c73e47ed00d2ae6296f543de90e142772eccfb25c615e2e4ba"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-040",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:40:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-040",
+        "localizador": "crm/RNF02-CRM-040",
+        "hash": "512368f7944a464cd89b7dce592cbd7da9009bac64f33a78a0b8b61708e71539"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-041",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:41:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-041",
+        "localizador": "crm/RNF02-CRM-041",
+        "hash": "100cf53b35e12fd82f154568634cc24fc389c821de9df1755fd0406b9ce4fdb4"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-042",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:42:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-042",
+        "localizador": "crm/RNF02-CRM-042",
+        "hash": "f921d52ae2cfffb3c1213c2724ac232abc729e116016f7aaf1a37c9e5a5888b5"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-043",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:43:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-043",
+        "localizador": "crm/RNF02-CRM-043",
+        "hash": "bda2b96e2eeffa5c0684947a0ce4ed682ea5378551b5a40edc4d6c94652f78ae"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-044",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:44:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-044",
+        "localizador": "crm/RNF02-CRM-044",
+        "hash": "a87641dd799875f793c2156cb21de3fa7034125fcdc35755ad6f417f26013a43"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-045",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:45:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-045",
+        "localizador": "crm/RNF02-CRM-045",
+        "hash": "93446dfad132b5473a0c1e64081fd8bcab1618536588fe45b2462f0c81537582"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-046",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:46:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-046",
+        "localizador": "crm/RNF02-CRM-046",
+        "hash": "e28495e9d597a230746fc033e4fe771fd76f7e568cac4b3e6bce4bbc5ae81e8f"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-047",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:47:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-047",
+        "localizador": "crm/RNF02-CRM-047",
+        "hash": "6c4452554b0a0badccaa4d815a29a60facac1467ae24af9d215c8a8cd7843fd8"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-048",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:48:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-048",
+        "localizador": "crm/RNF02-CRM-048",
+        "hash": "b2bf50c58d1aef7f8543ed03b72d44e6f48e5054bb3b47a4625a39d127e4881a"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-049",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:49:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-049",
+        "localizador": "crm/RNF02-CRM-049",
+        "hash": "83e3a13121a7ad476c5a184b4028ddbcc80768adeb92342e288c0f0746c78c06"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-050",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:50:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-050",
+        "localizador": "crm/RNF02-CRM-050",
+        "hash": "1cdfbcaacf9b9f58194857cc15e67b6ca1125732df6e346b6392fd4d845ca102"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-051",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:51:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-051",
+        "localizador": "crm/RNF02-CRM-051",
+        "hash": "e3801ee1b356cae52bf693aebf34cf7b791418f6dfe03aff094b86a5ff329efd"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-052",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:52:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-052",
+        "localizador": "crm/RNF02-CRM-052",
+        "hash": "47336c114e045b3637a75f139248fec4fc2585bde45b9aa54f99f2d7e903fe31"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-053",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:53:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-053",
+        "localizador": "crm/RNF02-CRM-053",
+        "hash": "708f2506a1ad976cf08528145b219d4ccc37e2e4975b9fddfa8c1a7b7ccd9ac7"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-054",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:54:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-054",
+        "localizador": "crm/RNF02-CRM-054",
+        "hash": "fbdce0176abd2ab8a148b49a2601c570f05d41757622b4f09644cd6ebc09a0a4"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-055",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:55:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-055",
+        "localizador": "crm/RNF02-CRM-055",
+        "hash": "b53bd7aed26158ebf9879024d0c2e78cd1dd0fbeb8cfaf4a13ea32f407dbed67"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-056",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:56:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-056",
+        "localizador": "crm/RNF02-CRM-056",
+        "hash": "44f204ce9a1657457a0e89540a20de49b1dbd8fa395b19cd64a7d63181c71d74"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-057",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T08:57:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-057",
+        "localizador": "crm/RNF02-CRM-057",
+        "hash": "a017e2c409a3f89ed42744e6972d089f0dd2ebb47110641c226875d7b030369c"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-058",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T08:58:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-058",
+        "localizador": "crm/RNF02-CRM-058",
+        "hash": "d38be4c934bb16c82075a7e7c05b0aea0d7f42802120a0d8504f7cc2560493eb"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-059",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T08:59:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-059",
+        "localizador": "crm/RNF02-CRM-059",
+        "hash": "f3f235c1d35c84e8ea50b5e750533189c3a9a89974ae369f5ca8b88b11b61436"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-060",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:00:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-060",
+        "localizador": "crm/RNF02-CRM-060",
+        "hash": "0d2c146c18557dbb5d63a64423be055365f0344b84300d329e37e3d7716b1efb"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-061",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:01:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-061",
+        "localizador": "crm/RNF02-CRM-061",
+        "hash": "2910b1849d0cda3c4971037a8611a172c7eb6c6683e2ec392f734a7870d08303"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-062",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:02:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-062",
+        "localizador": "crm/RNF02-CRM-062",
+        "hash": "775a28e04370e6f0320f77f39620ee023dd8d99285d25d12d14cc89fccc76a02"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-063",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:03:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-063",
+        "localizador": "crm/RNF02-CRM-063",
+        "hash": "002284e47ec6117e2a87a071573b4d28b5a87425173beaeee0ff8e960d311df3"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-064",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:04:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-064",
+        "localizador": "crm/RNF02-CRM-064",
+        "hash": "e375f4deb09324faea33235db8c582881108639b142963a94acc3dee10de28a7"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-065",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:05:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-065",
+        "localizador": "crm/RNF02-CRM-065",
+        "hash": "8438500651708eeb9b22e140e2b1271868fae9d2eba17794d27e6bba639f083c"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-066",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:06:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-066",
+        "localizador": "crm/RNF02-CRM-066",
+        "hash": "3350367cf3874d3d05b009b09dd26b0ff4b10d76b78cfa8fbaab38feac4c6a31"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-067",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:07:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-067",
+        "localizador": "crm/RNF02-CRM-067",
+        "hash": "4bb8a850552ef531c8c02e4d666655235eb6bd5b6527e88d52a3311de21e4385"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-068",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:08:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-068",
+        "localizador": "crm/RNF02-CRM-068",
+        "hash": "43fc695bbfc662def41424adf9c3c80f96d3aa4e9de7cbd8fbc82e81fabc2174"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-069",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:09:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-069",
+        "localizador": "crm/RNF02-CRM-069",
+        "hash": "bfa9444327a0c06d0952c145d02f251ebc12c61152f426fcf8f8a9c03085db4f"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-070",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:10:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-070",
+        "localizador": "crm/RNF02-CRM-070",
+        "hash": "b2b061d1773e94b29d77d881e0b14e2da0907586b1615d2c12bd28fd7abb54e1"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-071",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:11:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-071",
+        "localizador": "crm/RNF02-CRM-071",
+        "hash": "5ca8fb2319cfe95408414c0c57aa37c0cf454f18b8960750d42faa517cdee719"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-072",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:12:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-072",
+        "localizador": "crm/RNF02-CRM-072",
+        "hash": "de742aeaaa49cbf8e7e70242fc5e0582b0d72e545b7d5a0d72bac3df177774a2"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-073",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:13:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-073",
+        "localizador": "crm/RNF02-CRM-073",
+        "hash": "c2fb7026f2d3c77a2818381403a81b50fbff1ccb9478da680f225333b9ae6a38"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-074",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:14:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-074",
+        "localizador": "crm/RNF02-CRM-074",
+        "hash": "7e3ad7529b6cc10dc4562f2e802694ad91ba75a715a87eace911d3e19ceee80d"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-075",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:15:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-075",
+        "localizador": "crm/RNF02-CRM-075",
+        "hash": "260bf04e141f50d9052d4e1c9e009462fd50e5ab72f6f4d07ed024231c3e8677"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-076",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:16:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-076",
+        "localizador": "crm/RNF02-CRM-076",
+        "hash": "6f91e298aec012f3766b586278bbef05cb941d31d5e23c9e8bf211603b02aa02"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-077",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:17:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-077",
+        "localizador": "crm/RNF02-CRM-077",
+        "hash": "5b1c45ec305cb7990429358202e55a8b3963b4e2fbcf361bb069035a7d407314"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-078",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:18:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-078",
+        "localizador": "crm/RNF02-CRM-078",
+        "hash": "fb445040e8b5ef2087d7be4b90189f8d320aa5d4b8419d6cfec04b82cd4f6082"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-079",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:19:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-079",
+        "localizador": "crm/RNF02-CRM-079",
+        "hash": "7151ed58e6c663d8f3f03c8fddc340ea2aee05aea76ef7e7352eb0c8279c18e7"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-080",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:20:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-080",
+        "localizador": "crm/RNF02-CRM-080",
+        "hash": "de91de912726a43ef5feb8ac7745624180394dcc19fd7f4487e08525c14988b8"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-081",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:21:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-081",
+        "localizador": "crm/RNF02-CRM-081",
+        "hash": "9c9e2453a3bfa52e65e7ec13717a57a11d431f016345b4f2b63f0076148ed11a"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-082",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:22:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-082",
+        "localizador": "crm/RNF02-CRM-082",
+        "hash": "bffd38653a128f40d8df7953ff012fe1a8d9b1a36ff2db7afdd6f3826ac8cae4"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-083",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:23:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-083",
+        "localizador": "crm/RNF02-CRM-083",
+        "hash": "5f319d1a1aff8cb76ba9c27cdf2bb788ee662a8fbfbaf96755582d4bec9a59fe"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-084",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:24:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-084",
+        "localizador": "crm/RNF02-CRM-084",
+        "hash": "145d6ebeecb1b589741ddacd66408e0d4666879ae3adc1a5e20c0a12088d76cb"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-085",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:25:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-085",
+        "localizador": "crm/RNF02-CRM-085",
+        "hash": "a6df12891397cf051c6f57362c510cf560a5a0cd9e11788760f13c4e3c7cf003"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-086",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:26:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-086",
+        "localizador": "crm/RNF02-CRM-086",
+        "hash": "7f799f48efcbbc6c13705ec9fff6672b637ed3d512ad541c6b78e76199113c76"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-087",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:27:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-087",
+        "localizador": "crm/RNF02-CRM-087",
+        "hash": "174040291cc98e77c815f9488f594dd88f9a468db991cf0cc8653acf27877fe7"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-088",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:28:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-088",
+        "localizador": "crm/RNF02-CRM-088",
+        "hash": "5a0f4eb127cb5ae486d258e6dd3030b7cc99eafa22e7c2969bbb69e1bdac8ab3"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-089",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:29:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-089",
+        "localizador": "crm/RNF02-CRM-089",
+        "hash": "2133cc937e17a04573d3a0a7ec549b325a687c59d16970d8c16e1bbfc1e1bc0f"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-090",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:30:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-090",
+        "localizador": "crm/RNF02-CRM-090",
+        "hash": "763956e9b68eb608facc09e7f226806c717718d75fb07e966c132b021d2305eb"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-091",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:31:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-091",
+        "localizador": "crm/RNF02-CRM-091",
+        "hash": "3adb7da6c356037fa169ae350352afd1beae9ed70c863c51d7286410e14f3ff2"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-092",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:32:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-092",
+        "localizador": "crm/RNF02-CRM-092",
+        "hash": "6e865d40fed67c32626ef05b9d5a428b2f2c70e8dd67a9f0910bee70ba1a58e2"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-093",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:33:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-093",
+        "localizador": "crm/RNF02-CRM-093",
+        "hash": "50ebd2d9ad6208a00a94dcd8845315fe3a293c916317f8f91467b16d2967280a"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-094",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:34:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-094",
+        "localizador": "crm/RNF02-CRM-094",
+        "hash": "850852f5c5a199385e5cfb823c8975ee7b92c97e96949d5c7b1c4171277fd0e1"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-095",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:35:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-095",
+        "localizador": "crm/RNF02-CRM-095",
+        "hash": "997a91aa1a78dae599a6eb80b25be588de4b2abb4027095d352bcfdc711209dd"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-096",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:36:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-096",
+        "localizador": "crm/RNF02-CRM-096",
+        "hash": "2e54abda4166867b2b1b23acdc263d40bdc17082152c93000a81acbc9a3a7d8a"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-097",
+      "identificadorFicticio": "T-SIM-002",
+      "instante": "2026-11-01T09:37:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-097",
+        "localizador": "crm/RNF02-CRM-097",
+        "hash": "d2bef419b99d9933926f202759d6c922155c7f9777b1683fa25f1959f1c5c2de"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-098",
+      "identificadorFicticio": "T-SIM-003",
+      "instante": "2026-11-01T09:38:00+00:00",
+      "finalidad": "FACTURACION",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-098",
+        "localizador": "crm/RNF02-CRM-098",
+        "hash": "c20d5d247bbfd080c8b8439507502091aed75ec58a9c50c766d52890994d410b"
+      }
+    },
+    {
+      "eventoId": "RNF02-EV-099",
+      "identificadorFicticio": "T-SIM-001",
+      "instante": "2026-11-01T09:39:00+00:00",
+      "finalidad": "PUBLICIDAD",
+      "evidencia": {
+        "fuenteId": "crm",
+        "idOrigenFicticio": "RNF02-CRM-099",
+        "localizador": "crm/RNF02-CRM-099",
+        "hash": "97044cf95a20bf6556a22e21b6eb11c8a31a7b9f6ec624e85168844dd777088a"
+      }
+    }
+  ],
+  "historial": {
+    "T-SIM-001": [
+      {
+        "id": "RNF02-AUT-00",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-00",
+          "localizador": "documental/RNF02-DOC-00",
+          "hash": "7fc93e3f84c8cc6f0e2110dbdb95644190f8c5868a113a28921ddbb74d27a5fc"
+        }
+      },
+      {
+        "id": "RNF02-AUT-03",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-03",
+          "localizador": "documental/RNF02-DOC-03",
+          "hash": "8c71b3d719d6d9c0768d54e2210ed51010185a78e4377798ffd18f9ae174b4cf"
+        }
+      },
+      {
+        "id": "RNF02-AUT-06",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-06",
+          "localizador": "documental/RNF02-DOC-06",
+          "hash": "686840c8b1b08ba721395ed1222963f67cae8909b337e2591f1df27095dadfa4"
+        }
+      },
+      {
+        "id": "RNF02-AUT-09",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-09",
+          "localizador": "documental/RNF02-DOC-09",
+          "hash": "31594b5c5506410b881c715325235eb709f10bb1576366a7abf2f414e4417839"
+        }
+      },
+      {
+        "id": "RNF02-AUT-12",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-12",
+          "localizador": "documental/RNF02-DOC-12",
+          "hash": "33d7a3df5c6b587459b869d2f7bf4311d239a741edd3aea14e145ed62adf427f"
+        }
+      },
+      {
+        "id": "RNF02-AUT-15",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-15",
+          "localizador": "documental/RNF02-DOC-15",
+          "hash": "90c4f1be8952ce103bd8e2bf702e71600183a8711463f5f41e320d0ed3b9e569"
+        }
+      },
+      {
+        "id": "RNF02-AUT-18",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-18",
+          "localizador": "documental/RNF02-DOC-18",
+          "hash": "525223d185ede73b51f655fea17a9300def6a1166ac0a73fad3503a8eea8300f"
+        }
+      }
+    ],
+    "T-SIM-002": [
+      {
+        "id": "RNF02-AUT-01",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-01",
+          "localizador": "documental/RNF02-DOC-01",
+          "hash": "9758e07cc876bc7dc273e238135a4d7d8172b2e641f1e99525f0dfa4fd90579d"
+        }
+      },
+      {
+        "id": "RNF02-AUT-04",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-04",
+          "localizador": "documental/RNF02-DOC-04",
+          "hash": "87c8a509bd59b3b13e36607ecdfbd7476a843d8b17d9e4203963644c007bf13b"
+        }
+      },
+      {
+        "id": "RNF02-AUT-07",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-07",
+          "localizador": "documental/RNF02-DOC-07",
+          "hash": "09761923c1fa6ab34f71e31df042fd259e52489ad885900527c36f7e1b6d59bd"
+        }
+      },
+      {
+        "id": "RNF02-AUT-10",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-10",
+          "localizador": "documental/RNF02-DOC-10",
+          "hash": "e25d7ac0fca0765604a90e2d0f7fd34d020d7b76987b510eeaf8621d2e7ba230"
+        }
+      },
+      {
+        "id": "RNF02-AUT-13",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-13",
+          "localizador": "documental/RNF02-DOC-13",
+          "hash": "327740342a912d1e8659f86cc6080e4c9a8dd3e86edcd5b06fe278728b3e95bb"
+        }
+      },
+      {
+        "id": "RNF02-AUT-16",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-16",
+          "localizador": "documental/RNF02-DOC-16",
+          "hash": "bce51d00cc3aa1371497b2f5d18670184363d91ffef09e1c0279046ab30435fc"
+        }
+      },
+      {
+        "id": "RNF02-AUT-19",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-19",
+          "localizador": "documental/RNF02-DOC-19",
+          "hash": "4af6b7e94315d9cd16f761c3de867521a2369768d876a7769ea0375de94db388"
+        }
+      }
+    ],
+    "T-SIM-003": [
+      {
+        "id": "RNF02-AUT-02",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-02",
+          "localizador": "documental/RNF02-DOC-02",
+          "hash": "36fb1c79028d5f16508ec7771d69c9ddd127b0d99e5d3cce0d3ea5752cde3b08"
+        }
+      },
+      {
+        "id": "RNF02-AUT-05",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-05",
+          "localizador": "documental/RNF02-DOC-05",
+          "hash": "1d52dd5e2c2f147ef04981f3169b3637914d29227306e7e5cf68ba7fc484ce00"
+        }
+      },
+      {
+        "id": "RNF02-AUT-08",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-08",
+          "localizador": "documental/RNF02-DOC-08",
+          "hash": "1799d8c4af2df06e9dbeb6084153510815f04f893b7584aeb3a5b4fa8c5a7335"
+        }
+      },
+      {
+        "id": "RNF02-AUT-11",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-11",
+          "localizador": "documental/RNF02-DOC-11",
+          "hash": "ab0186d4dc54a053cf5f98fdf4632bb9ae2c6ae7ab4d1aeefc7b3c0dba81bbac"
+        }
+      },
+      {
+        "id": "RNF02-AUT-14",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-14",
+          "localizador": "documental/RNF02-DOC-14",
+          "hash": "cd3c459ed9488c972af74b8d05c60d130b204f845f716444a2d7966910d2afdd"
+        }
+      },
+      {
+        "id": "RNF02-AUT-17",
+        "tipo": "AUTORIZACION",
+        "finalidades": [
+          "FACTURACION"
+        ],
+        "desde": "2026-10-01T00:00:00Z",
+        "hasta": "2026-12-01T00:00:00Z",
+        "evidencia": {
+          "fuenteId": "documental",
+          "idOrigenFicticio": "RNF02-DOC-17",
+          "localizador": "documental/RNF02-DOC-17",
+          "hash": "bcd2e393284b8fabd2912325e1139c4a396e4bd159deb422acd31adaa9833d9a"
+        }
+      }
+    ]
+  },
+  "fallosDocumentales": {}
+}

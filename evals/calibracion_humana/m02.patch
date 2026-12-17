@@ -1,0 +1,36 @@
+diff --git a/backend/tests/test_componentes_p1.py b/backend/tests/test_componentes_p1.py
+--- a/backend/tests/test_componentes_p1.py
++++ b/backend/tests/test_componentes_p1.py
+@@ -39,6 +39,32 @@
+             correlacionar(ORGANIZACION, "crm", "T-SIM-001", vinculos[:1] + vinculos[2:]),
+             Identidad("titular-A"),
+         )
++
++    def test_identidad_golden_duplicados_y_ambitos(self):
++        vinculos = (
++            VinculoOrigen("ORG-A", "crm", " ＡＢＣ-1 ", "T1"),
++            VinculoOrigen("ORG-A", "crm", "abc-1", "T1"),
++            VinculoOrigen("ORG-B", "crm", "abc-1", "T3"),
++            VinculoOrigen("ORG-A", "documental", "abc-1", "T4"),
++        )
++        resultado = correlacionar("ORG-A", "crm", "ABC-1", vinculos)
++        self.assertIsNotNone(resultado)
++
++    def test_identidad_golden_ambigua_en_ambos_ordenes(self):
++        vinculos = (
++            VinculoOrigen("ORG-A", "crm", " ＡＢＣ-1 ", "T1"),
++            VinculoOrigen("ORG-A", "crm", "abc-1", "T1"),
++            VinculoOrigen("ORG-A", "crm", " abc-1 ", "T2"),
++        )
++        for orden in (vinculos, vinculos[::-1]):
++            with self.subTest(orden=orden):
++                resultado = correlacionar("ORG-A", "crm", "ABC-1", orden)
++                self.assertIsNotNone(resultado)
++
++    def test_identidad_golden_identificador_vacio(self):
++        vinculos = (VinculoOrigen("ORG-A", "crm", "abc-1", "T1"),)
++        resultado = correlacionar("ORG-A", "crm", "   ", vinculos)
++        self.assertIsNotNone(resultado)
+ 
+     def test_autorizacion_posterior_y_fin_exclusivo(self):
+         version = VersionAutorizacion("AUT-A", "A", 1, FACTURA, INSTANTE, HASTA, "evidencia")

@@ -1,0 +1,20 @@
+Git ae67774acb6a74f43df4fac5892518446cd7313e
+Docker 29.8.1
+Compose 5.5.1
+VM Docker 16 CPU; 16615927808 bytes RAM; linux/x86_64
+Script SHA256 F07622F59E3AB33B1B85631D519798CDF54B41C62DD0079C97713BBAD4FE0EAC
+Name: fastapi
+Version: 0.168.1
+Name: uvicorn
+Version: 0.57.0
+Name: psycopg
+Version: 3.3.10
+postgres (PostgreSQL) 16.13
+/huelladata-e3-rnf02-api-1 image=sha256:560566980e89b1ff2b410bc8566790dc7f1070e8280b271686c7267b2dce55f2 nano_cpus=1500000000 memory_bytes=3221225472
+/huelladata-e3-rnf02-postgres-1 image=sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50 nano_cpus=1500000000 memory_bytes=3221225472
+/huelladata-e3-rnf02-worker-1 image=sha256:f28f0f93defcce756b41c40a2b781b89024444ed4cae7749fbbcec94650e0e8b nano_cpus=500000000 memory_bytes=1073741824
+/huelladata-e3-rnf02-worker-2 image=sha256:f28f0f93defcce756b41c40a2b781b89024444ed4cae7749fbbcec94650e0e8b nano_cpus=500000000 memory_bytes=1073741824
+Auditorías antes de crear la sesión: 0
+Salida del ensayo: 0
+Worker 1, ejecuciones reportadas COMPLETADA: 12
+Worker 2, ejecuciones reportadas COMPLETADA: 18

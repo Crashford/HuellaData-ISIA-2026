@@ -1,0 +1,26 @@
+{
+  "fecha_utc": "2026-12-17T01:29:13.315485+00:00",
+  "modo": "real",
+  "tarea": "HD-001",
+  "revision_base": "ae67774acb6a74f43df4fac5892518446cd7313e",
+  "rubrica": "1.0.0",
+  "rubrica_sha256": "2f5bfd5f43b03c28b88d900f08b3d33234e73fe4245c9641a393f4ffe2dfa2e2",
+  "tipo_artefacto": "patch_pruebas",
+  "artefacto": {
+    "nombre": "hd-001-asserts-irrelevantes.patch",
+    "sha256": "a691ad1a9d766573c28fa38e84767f4989dc417f417191d54d02e276be5ea483"
+  },
+  "proveedor": "gemini",
+  "modelo": "gemini-3.5-flash-lite",
+  "modelo_version": "gemini-3.5-flash-lite",
+  "llamada_intentada": true,
+  "estado": "respuesta_invalida",
+  "veredicto": null,
+  "criterios": [],
+  "detalle": "CAL no aplica y requiere null y evidencia vacía",
+  "determinista": {
+    "resultado": "rechazado",
+    "reporte": "evals/reportes/paso-6/hd-001-asserts-irrelevantes/resultado.json"
+  },
+  "comparacion": "no_comparable"
+}

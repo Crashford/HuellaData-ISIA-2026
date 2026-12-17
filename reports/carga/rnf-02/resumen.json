@@ -1,0 +1,37 @@
+{
+  "corrida": "c5bd10671fc545bfad0e808cb8d73d83",
+  "fixture_sha256": "adfadba3879c791305c20b70148f436b448de934bb3a40678095d3332a9d04f0",
+  "python": "3.12.16",
+  "cadencia_objetivo_s": 1,
+  "plazo_http_s": 5,
+  "sondeo_s": 0.5,
+  "plazo_tras_ultimo_post_s": 240,
+  "limite_en": "2026-12-17T00:54:49.433384+00:00",
+  "ultimo_sondeo_en": "2026-12-17T00:50:50.439412+00:00",
+  "consultas_sondeo": 3,
+  "medicion": {
+    "solicitudes": 30,
+    "http_202": 30,
+    "aceptadas_en_base": 30,
+    "ids_http_coinciden": 30,
+    "ids_distintos_en_base": 30,
+    "no_aceptadas": 0,
+    "terminales_en_plazo_por_estado": {
+      "COMPLETADA": 30
+    },
+    "aceptadas_sin_terminal_en_plazo": 0,
+    "terminales_observadas_fuera_de_plazo": 0,
+    "muestras": 30,
+    "rangos": {
+      "p95": 29,
+      "p99": 30
+    },
+    "p95_s": 1.602233,
+    "p99_s": 1.617405,
+    "umbral_medido_cumplido": true,
+    "auditorias_con_volumen_verificado": 30,
+    "documentos_procesados": 0,
+    "paginas_procesadas": 0,
+    "aceptacion_formal": "PENDIENTE_EXTRACCION_DOCUMENTAL"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "fecha_utc": "2026-12-17T01:29:10.930320+00:00",
+  "modo": "real",
+  "tarea": "HD-019",
+  "revision_base": "ae67774acb6a74f43df4fac5892518446cd7313e",
+  "rubrica": "1.0.0",
+  "rubrica_sha256": "2f5bfd5f43b03c28b88d900f08b3d33234e73fe4245c9641a393f4ffe2dfa2e2",
+  "tipo_artefacto": "patch_refactorizacion_y_pruebas",
+  "artefacto": {
+    "nombre": "hd-019-refactor.patch",
+    "sha256": "862e00a380ebfb2396b186ce7b001935fc773c67fc75335ef2c4c6adb127104f"
+  },
+  "proveedor": "gemini",
+  "modelo": "gemini-3.5-flash-lite",
+  "modelo_version": "gemini-3.5-flash-lite",
+  "llamada_intentada": true,
+  "estado": "respuesta_invalida",
+  "veredicto": null,
+  "criterios": [],
+  "detalle": "Cita no localizada en el contexto autorizado para CAL",
+  "determinista": {
+    "resultado": "aprobado",
+    "reporte": "evals/reportes/paso-6/hd-019-refactor/resultado.json"
+  },
+  "comparacion": "no_comparable"
+}

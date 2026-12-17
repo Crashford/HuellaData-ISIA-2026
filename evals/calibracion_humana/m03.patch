@@ -1,0 +1,43 @@
+diff --git a/backend/src/configuracion.py b/backend/src/configuracion.py
+--- a/backend/src/configuracion.py
++++ b/backend/src/configuracion.py
+@@ -27,6 +27,13 @@
+     """La categoría aún carece de un plazo aprobado y configurado."""
+ 
+ 
++def _plazo_positivo(valor: str) -> timedelta:
++    dias = int(valor)
++    if dias <= 0:
++        raise ValueError
++    return timedelta(days=dias)
++
++
+ class Retencion:
+     def __init__(self, plazos: Mapping[Categoria, timedelta], reloj: Callable[[], datetime]):
+         self._plazos = dict(plazos)
+@@ -44,10 +51,7 @@
+             if not valor:
+                 continue
+             try:
+-                dias = int(valor)
+-                if dias <= 0:
+-                    raise ValueError
+-                plazos[categoria] = timedelta(days=dias)
++                plazos[categoria] = _plazo_positivo(valor)
+             except (ValueError, OverflowError):
+                 raise ValueError(f"{nombre} requiere un número entero positivo de días.") from None
+         return cls(plazos, reloj)
+diff --git a/backend/tests/test_persistencia.py b/backend/tests/test_persistencia.py
+--- a/backend/tests/test_persistencia.py
++++ b/backend/tests/test_persistencia.py
+@@ -83,3 +83,10 @@
+         for invalido in ("0", "-1", "abc"):
+             with self.subTest(invalido=invalido), self.assertRaises(ValueError):
+                 Retencion.desde_entorno({"HUELLADATA_RETENCION_LOGS_DIAS": invalido})
++
++    def test_plazos_positivos_y_variable_invalida(self):
++        origen = datetime(2026, 12, 7, tzinfo=UTC)
++        politica = Retencion.desde_entorno({"HUELLADATA_RETENCION_LOGS_DIAS": "30"})
++        self.assertEqual(politica.vencimiento(Categoria.LOGS, origen), origen + timedelta(days=30))
++        with self.assertRaisesRegex(ValueError, "HUELLADATA_RETENCION_LOGS_DIAS"):
++            Retencion.desde_entorno({"HUELLADATA_RETENCION_LOGS_DIAS": "0"})
