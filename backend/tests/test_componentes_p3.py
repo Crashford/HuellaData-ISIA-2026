@@ -3,14 +3,18 @@
 from io import BytesIO
 import json
 import os
+import subprocess
 from unittest import TestCase
 from unittest.mock import patch
 from urllib.error import HTTPError, URLError
 
+from apoyo_p1 import ORGANIZACION, RUTA_DATOS
 from apoyo_p3 import PruebaRecomendacion, VERSION_GLOSARIO, VERSION_POLITICA
 
 from src.cumplimiento.recuperacion import recuperar_fragmentos
 from src.hallazgos.gemini import ErrorGeneracion, inferir_recomendacion
+from src.integraciones.cliente_mcp import abrir_mcp
+from src.persistencia import transaccion
 from src.seguridad import ErrorAcceso
 
 
@@ -95,8 +99,92 @@ class AdaptadorGeminiTests(TestCase):
         self.assertEqual(salida["estado"], "RECOMENDADA")
         self.assertEqual(len(salida["afirmaciones"]), 1)
 
+    def test_sd12_cuerpo_proveedor_proyecta_solo_contexto_autorizado(self):
+        contexto = {
+            **self.contexto,
+            "eventoId": "evento-interno-sd12",
+            "auditoriaId": "auditoria-interna-sd12",
+            "orgId": "org-interna-sd12",
+        }
+        fragmento = {**self.fragmentos[0], "hash": "huella-interna-sd12", "documentoId": "doc-interno-sd12"}
+        clave = "marcador-ficticio-sd12"
+        with patch.dict(os.environ, {"GEMINI_API_KEY": clave, "GEMINI_MODEL": "gemini-sintetico"}):
+            with patch("src.hallazgos.gemini.urlopen", side_effect=TimeoutError) as transporte:
+                with self.assertRaises(ErrorGeneracion):
+                    inferir_recomendacion(contexto, [fragmento], self.catalogo)
+        transporte.assert_called_once()
+        peticion, = transporte.call_args.args
+        cuerpo = json.loads(peticion.data)
+        self.assertEqual(set(cuerpo), {"contents", "generationConfig"})
+        contenido, = cuerpo["contents"]
+        parte, = contenido["parts"]
+        self.assertEqual(set(parte), {"text"})
+        prompt = parte["text"]
+        self.assertIn("regla=RN-02, finalidad=PUBLICIDAD, motivo=AUTORIZACION_NO_APLICABLE.", prompt)
+        self.assertIn(f"[{fragmento['fragmentoId']}] {fragmento['textoMinimizado']}", prompt)
+        self.assertIn("VERIFICAR_AUTORIZACION_PUBLICIDAD: Verificar autorización publicitaria.", prompt)
+        for valor in (
+            contexto["eventoId"], contexto["auditoriaId"], contexto["orgId"],
+            fragmento["hash"], fragmento["documentoId"], clave,
+        ):
+            self.assertNotIn(valor, peticion.data.decode("utf-8"))
+        self.assertTrue(any(k.lower() == "x-goog-api-key" and v == clave for k, v in peticion.header_items()))
+
+    def test_sd14_subproceso_mcp_no_hereda_clave_del_proveedor(self):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "marcador-ficticio-sd14"}):
+            with patch("src.integraciones.cliente_mcp.subprocess.Popen", wraps=subprocess.Popen) as lanzar:
+                with abrir_mcp(ORGANIZACION, RUTA_DATOS) as cliente:
+                    self.assertCountEqual(cliente.listar_herramientas(), ["listar_eventos", "consultar_historial"])
+        lanzar.assert_called_once()
+        self.assertNotIn("GEMINI_API_KEY", lanzar.call_args.kwargs["env"])
+
 
 class RagYTrazasP3Tests(PruebaRecomendacion):
+    def test_sd01_motivos_de_abstencion_en_api_persistencia_y_trazas(self):
+        casos = (
+            ("soporte", {"motivoCodigo": "SOPORTE_INSUFICIENTE"}, "SOPORTE_INSUFICIENTE"),
+            ("citas", {"motivoCodigo": "CITAS_INVALIDAS"}, "CITAS_INVALIDAS"),
+            ("ausente", {}, "SOPORTE_INSUFICIENTE"),
+            ("fuera_del_catalogo", {"motivoCodigo": "MARCADOR-SINTETICO-SD-01"}, "SOPORTE_INSUFICIENTE"),
+            ("tipo_inesperado", {"motivoCodigo": ["MARCADOR-SINTETICO-SD-01"]}, "SOPORTE_INSUFICIENTE"),
+        )
+        for caso, campos, esperado in casos:
+            with self.subTest(caso=caso):
+                salida_modelo = {"estado": "ABSTENCION", "afirmaciones": [], **campos}
+                respuesta_falsa = _RespuestaFalsa({
+                    "candidates": [{"content": {"parts": [{"text": json.dumps(salida_modelo)}]}}],
+                })
+                with patch.dict(os.environ, {"GEMINI_API_KEY": "clave-ficticia", "GEMINI_MODEL": "gemini-sintetico"}):
+                    with patch("src.hallazgos.gemini.urlopen", return_value=respuesta_falsa) as proveedor:
+                        salida = self.assert_abstencion(self.recomendar(VERSION_GLOSARIO), VERSION_GLOSARIO, esperado)
+                        proveedor.assert_called_once()
+
+                ejecucion_id = salida["ejecucionP3Id"]
+                historial = self.consultar(self.ruta)["recomendaciones"]
+                self.assertEqual(next(r for r in historial if r["ejecucionP3Id"] == ejecucion_id), salida)
+                with transaccion() as conexion:
+                    guardada = conexion.execute(
+                        """SELECT estado, motivo_codigo, afirmaciones FROM recomendaciones_hallazgo
+                           WHERE org_id = %s AND ejecucion_p3_id = %s""",
+                        ("ORG-SIM", ejecucion_id),
+                    ).fetchone()
+                    trazas_db = conexion.execute(
+                        """SELECT tipo_evento, estado, codigo_motivo FROM eventos_ejecucion
+                           WHERE org_id = %s AND auditoria_id = %s AND ejecucion_id = %s AND etapa = 'P3'
+                           ORDER BY secuencia""",
+                        ("ORG-SIM", self.auditoria_id, ejecucion_id),
+                    ).fetchall()
+                self.assertEqual(guardada, ("ABSTENCION", esperado, []))
+                trazas = self.consultar(f"/auditorias/{self.auditoria_id}/trazas", etapa="P3")["eventos"]
+                tipos = [("RAG_RESULTADO", "OK", None), ("GENAI_RESULTADO", "ABSTENCION", esperado)]
+                if esperado == "SOPORTE_INSUFICIENTE":
+                    tipos.append(("ABSTENCION_EVIDENCIA_INSUFICIENTE", "ABSTENCION", esperado))
+                self.assertEqual(trazas_db, tipos)
+                self.assertEqual(
+                    [(t["tipo_evento"], t["estado"], t["codigo_motivo"]) for t in trazas if t["ejecucion_id"] == ejecucion_id],
+                    tipos,
+                )
+
     def test_recuperacion_real_desde_postgresql_y_aislamiento_por_organizacion(self):
         politica = recuperar_fragmentos(
             "ORG-SIM", VERSION_POLITICA,

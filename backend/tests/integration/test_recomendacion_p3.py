@@ -36,7 +36,10 @@ class AceptacionCitasP3Tests(PruebaRecomendacion):
         _, inferir = self.dobles()
         politica, = fragmentos(VERSION_POLITICA)
         glosario, = fragmentos(VERSION_GLOSARIO)
+        sin_citas = propuesta(politica["fragmentoId"], politica["textoMinimizado"])
+        sin_citas["afirmaciones"][0]["citas"] = []
         controles = (
+            ("ausente", sin_citas),
             ("ajena", propuesta(glosario["fragmentoId"], glosario["textoMinimizado"])),
             ("alterada", propuesta(politica["fragmentoId"], "La autorización de facturación habilita la publicidad.")),
         )

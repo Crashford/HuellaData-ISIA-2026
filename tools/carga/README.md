@@ -32,6 +32,10 @@ Ejecutar desde la raíz con Docker Desktop y Compose. El overlay limita API y Po
 $env:HUELLADATA_DB_NAME = 'huelladata_carga'
 $env:HUELLADATA_DB_USER = 'huelladata_carga'
 $env:HUELLADATA_DB_PASSWORD = 'solo-carga-sintetica'
+foreach ($funcion in 'MIGRACIONES', 'API', 'WORKER') {
+  Set-Item "Env:HUELLADATA_DB_${funcion}_USER" -Value "carga_$($funcion.ToLowerInvariant())"
+  Set-Item "Env:HUELLADATA_DB_${funcion}_PASSWORD" -Value ([guid]::NewGuid().ToString("N"))
+}
 $env:HUELLADATA_API_PORT = '18931'
 $env:HUELLADATA_REINTENTOS_SEGUNDOS = '15,30'
 $env:GEMINI_API_KEY = ''
@@ -49,7 +53,7 @@ foreach ($n in '01', '03') {
     run --rm --no-deps -T --name "$proyecto-generador" -e PYTHONDONTWRITEBYTECODE=1 `
     -v "${repo}/tools/carga/ensayo_api.py:/ensayo/ensayo_api.py:ro" `
     -v "${repo}/backend/tests/fixtures/auditoria_abc.json:/ensayo/auditoria_abc.json:ro" `
-    -v "${salida}:/resultados" api sh -c `
+    -v "${salida}:/resultados" migraciones sh -c `
     "pip install --no-cache-dir -q httpx==0.28.1 && python /ensayo/ensayo_api.py RNF-$n /resultados"
   $codigo = $LASTEXITCODE
   docker compose -f compose.yaml -f tools/carga/compose.yaml -p $proyecto `

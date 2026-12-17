@@ -10,7 +10,7 @@ from threading import Thread
 from unittest.mock import patch
 from uuid import uuid4
 
-from apoyo_p1 import ORGANIZACION, proceso
+from apoyo_p1 import ORGANIZACION, RUTA_DATOS, proceso
 from apoyo_p3 import PruebaRecomendacion, VERSION_GLOSARIO, VERSION_POLITICA, fragmentos, propuesta
 from src.persistencia import transaccion
 from src.seguridad import Sesion, crear_sesion
@@ -28,7 +28,6 @@ class AislamientoYPrivacidadTests(PruebaRecomendacion):
             datetime.now(UTC) + timedelta(minutes=10),
         )
         ajeno = {"Authorization": f"Bearer {token_ajeno}"}
-        inexistente_id = str(uuid4())
         inexistente_aud = uuid4().hex
 
         referencia_404 = self.cliente.get(f"/auditorias/{inexistente_aud}", headers=ajeno)
@@ -62,7 +61,7 @@ class AislamientoYPrivacidadTests(PruebaRecomendacion):
             ("POST", self.ruta, {"corpusVersion": VERSION_GLOSARIO}),
             ("GET", self.ruta, None),
             ("GET", f"{self.ruta}?limite=1", None),
-            ("GET", f"/hallazgos/{inexistente_id}/recomendaciones", None),
+            ("GET", f"{self.ruta}?cursor=0", None),
         ]
         self.assertEqual(len(intentos), 20)
 
@@ -72,8 +71,11 @@ class AislamientoYPrivacidadTests(PruebaRecomendacion):
                 self.assertEqual(respuesta.status_code, 404, respuesta.text)
                 datos = respuesta.json()
                 self.assertEqual((datos["codigo"], datos["mensaje"]), esperado)
+        self.assertTrue(self.consultar(f"/auditorias/{self.auditoria_id}/trazas")["eventos"])
+        self.assertEqual(len(self.consultar(self.ruta)["recomendaciones"]), 1)
 
     def test_10_escrituras_mcp_denegadas(self):
+        origen = RUTA_DATOS.read_bytes()
         servidor = self.enterContext(
             proceso(
                 "src.integraciones.servidor_mcp",
@@ -135,6 +137,7 @@ class AislamientoYPrivacidadTests(PruebaRecomendacion):
                 es_error_jsonrpc = "error" in resp
                 es_error_tool = bool(resp.get("result", {}).get("isError"))
                 self.assertTrue(es_error_jsonrpc or es_error_tool, resp)
+        self.assertEqual(RUTA_DATOS.read_bytes(), origen)
 
     def test_cero_secretos_datos_crudos_prompts_o_documentos_en_trazas(self):
         secreto = "AIzaMarcadorSecretoT028PruebaAislamiento00"

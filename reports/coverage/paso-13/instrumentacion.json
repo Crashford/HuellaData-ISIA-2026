@@ -1,0 +1,11 @@
+{
+  "coverage": "7.18.0",
+  "python": "3.12.16",
+  "httpx": "0.28.1",
+  "fragmentos_antes_de_combinar": 40,
+  "fragmentos_con_lineas_ejecutadas": {
+    "src/worker.py": 36,
+    "src/integraciones/servidor_mcp.py": 40
+  },
+  "salida_suite": 0
+}

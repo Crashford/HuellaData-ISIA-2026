@@ -1,8 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
+from unittest.mock import patch
 from urllib.error import HTTPError
 
-from apoyo_p3 import PruebaRecomendacion, VERSION_GLOSARIO, VERSION_POLITICA
+from apoyo_p3 import PruebaRecomendacion, VERSION_GLOSARIO, VERSION_POLITICA, fragmentos, propuesta
+from src.cumplimiento.corpus import publicar_corpus
 
 
 class ContratoRecomendacionesTests(PruebaRecomendacion):
@@ -16,13 +18,33 @@ class ContratoRecomendacionesTests(PruebaRecomendacion):
 
     def test_201_para_hallazgo_en_revision(self):
         self.revisar("REVISAR")
+        antes = self.consultar("/hallazgos", auditoriaId=self.auditoria_id)["hallazgos"]
         recuperar, inferir = self.dobles()
         self.assert_recomendacion(self.recomendar(), VERSION_POLITICA)
         recuperar.assert_called_once()
         inferir.assert_called_once()
-        hallazgo, = self.consultar("/hallazgos", auditoriaId=self.auditoria_id)["hallazgos"]
+        despues = self.consultar("/hallazgos", auditoriaId=self.auditoria_id)["hallazgos"]
+        self.assertEqual(despues, antes)
+        hallazgo, = despues
         self.assertEqual(hallazgo["estado"], "EN_REVISION")
         self.assertEqual(len(hallazgo["revisiones"]), 1)
+        self.comprobar_auditoria_intacta()
+
+    def test_corpus_ajeno_o_ausente_se_rechaza_antes_de_inferir(self):
+        politica, = fragmentos(VERSION_POLITICA)
+        ajeno = publicar_corpus("ORG-AJENA", "CORPUS-SD05", "1", [politica])
+        with patch(
+            "src.hallazgos.recomendaciones.inferir_recomendacion",
+            return_value=propuesta(politica["fragmentoId"], politica["textoMinimizado"]),
+        ) as inferir:
+            for version in (ajeno, "CORPUS-SD05@2"):
+                with self.subTest(version=version):
+                    respuesta = self.recomendar(version)
+                    self.assertEqual(respuesta.status_code, 422, respuesta.text)
+                    self.assertEqual(respuesta.json()["codigo"], "CORPUS_NO_DISPONIBLE")
+                    inferir.assert_not_called()
+            self.assert_recomendacion(self.recomendar(), VERSION_POLITICA)
+            inferir.assert_called_once()
 
     def test_409_para_hallazgo_cerrado_sin_invocaciones(self):
         self.revisar("CERRAR")
@@ -59,6 +81,10 @@ class ContratoRecomendacionesTests(PruebaRecomendacion):
         recuperar.assert_called_once()
         inferir.assert_called_once()
         self.assertEqual(self.consultar(self.ruta)["recomendaciones"], [])
+        hallazgo, = self.consultar("/hallazgos", auditoriaId=self.auditoria_id)["hallazgos"]
+        self.assertEqual(hallazgo["estado"], "CERRADO")
+        revision, = hallazgo["revisiones"]
+        self.assertEqual(revision["decision"], "CERRAR")
         self.comprobar_auditoria_intacta()
 
     def test_historial_paginado_de_recomendacion_y_abstencion_despues_del_cierre(self):
@@ -92,4 +118,9 @@ class ContratoRecomendacionesTests(PruebaRecomendacion):
         recuperar.assert_called_once()
         inferir.assert_called_once()
         self.assertEqual(self.consultar(self.ruta)["recomendaciones"], [])
+        trazas = self.consultar(f"/auditorias/{self.auditoria_id}/trazas", etapa="P3")["eventos"]
+        error, = [evento for evento in trazas if evento["tipo_evento"] == "GENAI_RESULTADO"]
+        self.assertEqual((error["estado"], error["codigo_motivo"]), ("ERROR", "GENERACION_NO_DISPONIBLE"))
+        self.assertNotIn("proveedor-sintetico", str(trazas))
+        self.assertNotIn("Servicio indisponible", str(trazas))
         self.comprobar_auditoria_intacta()

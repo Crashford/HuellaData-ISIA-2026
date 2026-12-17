@@ -37,7 +37,7 @@ docker info
 Para un clon nuevo, ejecuta en PowerShell:
 
 ```powershell
-git clone --branch entregable-2 https://github.com/Crashford/HuellaData-ISIA-2026.git
+git clone --branch entregable-3 https://github.com/Crashford/HuellaData-ISIA-2026.git
 Set-Location HuellaData-ISIA-2026
 Copy-Item -LiteralPath .env.example -Destination .env
 ```
@@ -46,12 +46,14 @@ En Bash, usa `cd HuellaData-ISIA-2026` y `cp .env.example .env` para los dos úl
 
 | Variable en `.env` | Qué configurar |
 | --- | --- |
-| `HUELLADATA_DB_NAME` y `HUELLADATA_DB_USER` | Obligatorios. Para una base local nueva, puedes usar `huelladata` en ambos. |
-| `HUELLADATA_DB_PASSWORD` | Obligatoria. Elige una contraseña local propia. |
+| `HUELLADATA_DB_NAME`, `HUELLADATA_DB_USER`, `HUELLADATA_DB_PASSWORD` | Base y credenciales de inicialización y aprovisionamiento. |
+| `HUELLADATA_DB_MIGRACIONES_USER`, `HUELLADATA_DB_MIGRACIONES_PASSWORD` | Cuenta propietaria de los objetos versionados. Ejecuta migraciones y tareas de mantenimiento de confianza. |
+| `HUELLADATA_DB_API_USER`, `HUELLADATA_DB_API_PASSWORD` | Cuenta de ejecución de la API. |
+| `HUELLADATA_DB_WORKER_USER`, `HUELLADATA_DB_WORKER_PASSWORD` | Cuenta de ejecución del worker. |
 | `HUELLADATA_API_PORT` y `HUELLADATA_FRONTEND_PORT` | La plantilla usa `18000` y `5173`. Cámbialos si ya están ocupados. |
 | `GEMINI_API_KEY` y `GEMINI_MODEL` | Complétalos para hacer inferencias reales en P3 y T001 (modelo verificado: `gemini-3.5-flash-lite`). |
 
-PostgreSQL inicializa un volumen nuevo con las tres variables de base. La API, el worker y las migraciones usan esos mismos valores. Con un volumen existente, usa los valores con los que se inicializó o actualiza las credenciales en PostgreSQL antes de cambiar la configuración.
+Usa cuatro nombres y contraseñas distintos. Los nombres de roles admiten letras minúsculas ASCII, dígitos y guion bajo. Para un volumen existente conserva los valores vigentes de inicialización y añade los tres pares nuevos al archivo privado.
 
 Ejecuta Compose desde la raíz. Las variables exportadas en la terminal tienen prioridad sobre `.env`. Usa comillas simples en `.env` para valores con un signo `$` literal.
 
@@ -67,9 +69,23 @@ docker compose up --build -d --wait
 docker compose ps
 ```
 
-Compose prepara la base y ejecuta las migraciones antes de arrancar la API y el worker. Con los puertos de la plantilla, abre el [frontend local](http://localhost:5173/) y comprueba que la [salud de la API](http://localhost:18000/health) devuelve `{"status":"ok","database":"ok"}`.
+Con un volumen nuevo, PostgreSQL inicializa la base. El servicio `roles-db` aprovisiona las cuentas, `migraciones` aplica las migraciones y los permisos, y luego arrancan la API y el worker. Con los puertos de la plantilla, abre el [frontend local](http://localhost:5173/) y comprueba que la [salud de la API](http://localhost:18000/health) devuelve `{"status":"ok","database":"ok"}`.
 
-Si un servicio falla al iniciar, consulta `docker compose ps -a` y `docker compose logs --tail 80 postgres migraciones api worker frontend`. Para finalizar la sesión, `docker compose stop` detiene los servicios y conserva el volumen de PostgreSQL.
+Si un servicio falla al iniciar, consulta `docker compose ps -a` y `docker compose logs --tail 80 postgres roles-db migraciones api worker frontend`. Para finalizar la sesión, `docker compose stop` detiene los servicios y conserva el volumen de PostgreSQL.
+
+En el cierre técnico se verificó `docker compose up --build -d --wait` con cuentas separadas, volumen desechable y Gemini deshabilitado. La API, el frontend y el proxy del frontend respondieron HTTP 200. [Evidencia de arranque](reports/coverage/paso-13/arranque.txt)
+
+#### Incorporar los roles a un volumen existente
+
+Usa el mismo nombre de proyecto y la misma base. Detén API y worker con la configuración anterior, haz una copia de seguridad de la base y añade los tres pares de variables al archivo privado. Conserva las credenciales vigentes de inicialización. Luego ejecuta:
+
+```powershell
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose logs roles-db migraciones
+```
+
+`roles-db` transfiere al migrador solo las tablas versionadas que pertenecían al inicializador, incluida la tabla de control de migraciones. PostgreSQL transfiere junto a su tabla la secuencia de identidad asociada. Se conservan filas, hashes de migraciones y secuencias. El aprovisionamiento espera una base local dedicada y un propietario anterior conocido. Mantén el volumen durante el cambio. [Permisos y reproducción de SD-06](reports/seguridad/paso-11-sd06.md)
 
 ### Probar P1 y P2
 
@@ -80,7 +96,7 @@ Genera una sesión sintética de auditor desde el contenedor y pega el token en 
 from datetime import UTC, datetime, timedelta
 from src.seguridad import Sesion, crear_sesion
 print(crear_sesion(Sesion("auditor-demo-p1", "ORG-SIM", "AUDITOR"), datetime.now(UTC) + timedelta(minutes=10)))
-'@ | docker compose exec -T api python -
+'@ | docker compose run --rm -T --no-deps migraciones python -
 ```
 
 Solicita una auditoría con el intervalo que viene seleccionado y espera `COMPLETADA_PARCIAL`. A debe quedar `SIN_HALLAZGO`, B `POSIBLE_INCONSISTENCIA` y C `INDETERMINADO`. Desde la traza, abre la observación de cobertura parcial y coteja su referencia con la evaluación de C. Para P2, exporta el paquete JSON y reprodúcelo desde la misma auditoría. Si vas a usar B para P3, déjalo abierto hasta finalizar la revisión de la recomendación. [Guía de validación y evidencia](specs/001-prototipo-auditoria/quickstart.md)
@@ -115,21 +131,54 @@ python -m unittest discover -s tests -v
 
 ### 2. Pruebas de backend sin proveedor externo y compilación de frontend
 
-Las pruebas de integración crean esquemas PostgreSQL aislados. Al ejecutarse sin `GEMINI_API_KEY`, la prueba E2E con proveedor real (`tests/e2e/test_demo_integrada.py`) se omite automáticamente y el resto de la suite (P1, P2, contratos/citas P3, retención T027 y aislamiento T028) corre sin red externa:
+Las pruebas de integración crean esquemas PostgreSQL aislados con la cuenta del migrador. Usa una instancia desechable para la suite. Los roles normales de API y worker carecen de ese permiso. Al ejecutar la suite sin `GEMINI_API_KEY`, se omite la prueba E2E con proveedor real (`tests/e2e/test_demo_integrada.py`):
 
 ```powershell
-docker compose run --rm -e GEMINI_API_KEY= -v "${PWD}/backend/tests:/app/tests:ro" api sh -c "pip install --no-cache-dir -q httpx && python -m unittest discover -s tests -v"
+docker compose up -d --build --wait api worker frontend
+docker compose run --rm --no-deps -e GEMINI_API_KEY= -e GEMINI_MODEL= -v "${PWD}/backend/tests:/app/tests:ro" migraciones sh -c "pip install --no-cache-dir -q httpx && python -m unittest discover -s tests -v"
 docker compose exec -T frontend npm run build
 ```
 
+Para verificar las conexiones reales de los servicios, sus permisos y los dos caminos de aprovisionamiento, ejecuta `./reports/seguridad/reproducir-sd06.ps1` desde la raíz en PowerShell.
+
 ### 3. Pruebas que requieren Gemini en el servidor
 
-Con `GEMINI_API_KEY` y `GEMINI_MODEL` configurados únicamente en `.env` (ej. `gemini-3.5-flash-lite`):
+Con `GEMINI_API_KEY` y `GEMINI_MODEL` configurados de forma privada (ej. `gemini-3.5-flash-lite`). Para T029, exporta temporalmente ambas variables en la terminal desde la que lanzas el arnés:
 
 ```powershell
 docker compose run --rm --no-deps api python scripts/verificar_gemini.py
-docker compose run --rm -v "${PWD}/backend/tests:/app/tests:ro" api sh -c "pip install --no-cache-dir -q httpx && PYTHONPATH=/app/tests python -m unittest -v tests/e2e/test_demo_integrada.py"
+docker compose run --rm --no-deps -e GEMINI_API_KEY -e GEMINI_MODEL -v "${PWD}/backend/tests:/app/tests:ro" migraciones sh -c "pip install --no-cache-dir -q httpx && PYTHONPATH=/app/tests python -m unittest -v tests/e2e/test_demo_integrada.py"
 ```
+
+### 4. Seguridad y cobertura reproducibles
+
+Desde la raíz en PowerShell 7. Cada script usa un proyecto y un volumen nuevos con credenciales sintéticas. Usa nombres de proyecto, puertos libres y un directorio de medición nuevo si repites una corrida.
+
+```powershell
+& ./reports/seguridad/reproducir-sd10.ps1 -Proyecto huelladata-e3-sd10-revision
+& ./reports/seguridad/reproducir-sd06.ps1 -Proyecto huelladata-e3-sd06-revision
+& ./reports/coverage/reproducir.ps1 -Proyecto huelladata-e3-cobertura-revision -Salida reports/coverage/medicion-local
+```
+
+El primer comando reproduce las comprobaciones SD del Paso 10 y el segundo verifica credenciales, permisos y recorrido de SD-06 con un volumen nuevo y otro preexistente. El tercero mide `backend/src` con Coverage.py e instrumentación de worker y MCP. Para el umbral del 80 % se adopta la cobertura de sentencias. [Controles defensivos](docs/seguridad/modelo-amenazas.md#matriz-para-el-siguiente-bloque) · [Cobertura y omisiones](reports/coverage/README.md)
+
+La suite está distribuida. `tests/` contiene las pruebas documentales. `backend/tests/` contiene la suite de software, con unitarias, contratos, integración y E2E. `evals/` contiene las pruebas del juez y el validador del dataset. La solicitud del taller de entregar la suite bajo `/tests` queda **parcialmente satisfecha en ubicación**. Se conservan los directorios y sus puntos de entrada para mantener la resolución de fixtures, imports y comandos. [Requisito de organización registrado en el relevo](docs/relevo-entregable-3.md#bloques-pendientes-y-trabajo-compatible-entre-integrantes)
+
+### 5. Grader determinista y juez por rúbrica
+
+Ejemplo reproducible con la referencia de calibración M01. El modo simulado comprueba el flujo local. Para una llamada real, exporta `GEMINI_API_KEY` y `GEMINI_MODEL` por el mecanismo privado del equipo y quita `--simular` y su archivo. Guarda cada corrida en un destino nuevo.
+
+```powershell
+python evals/validar_dataset.py
+python -m unittest discover -s evals -p test_juez.py -v
+docker build -f evals/Dockerfile.grader -t huelladata-grader:e3 evals
+$patch = 'evals/calibracion/hd-001-con-asserts.patch'
+$salida = 'evals/reportes/repeticion/cierre-m01'
+python evals/grader.py --base ae67774 --tarea HD-001 --artefacto $patch --origen calibracion --salida "$salida/determinista"
+python evals/juez.py --base ae67774 --tarea HD-001 --artefacto $patch --determinista "$salida/determinista/resultado.json" --simular evals/calibracion/respuestas_simuladas/m01.json --salida "$salida/juez.json"
+```
+
+Para revisar un candidato nuevo, ajusta la revisión base, el ID y el patch, y omite `--origen calibracion`. El juez conserva el veredicto determinista cuando se le pasa un reporte del mismo artefacto. La coincidencia entre graders y el acuerdo humano–modelo tienen denominadores separados. [Comandos, rúbrica y revisión ciega](evals/README.md) · [Cuadro de evidencia para el informe](reports/cierre-tecnico-entregable-3.md)
 
 Al cerrar un bloque, registra en la [bitácora](docs/specs/bitacora-decisiones.md) las decisiones y la revisión del equipo. Añade a la guía la evidencia reproducible, marca en `tasks.md` las verificaciones que pasaron y conserva commits por bloque revisado.
 

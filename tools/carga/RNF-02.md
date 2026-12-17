@@ -32,6 +32,10 @@ if ($LASTEXITCODE -ne 0) { throw 'No se generó el fixture' }
 $env:HUELLADATA_DB_NAME = 'huelladata_rnf02'
 $env:HUELLADATA_DB_USER = 'huelladata_rnf02'
 $env:HUELLADATA_DB_PASSWORD = 'solo-carga-sintetica'
+foreach ($funcion in 'MIGRACIONES', 'API', 'WORKER') {
+  Set-Item "Env:HUELLADATA_DB_${funcion}_USER" -Value "carga_$($funcion.ToLowerInvariant())"
+  Set-Item "Env:HUELLADATA_DB_${funcion}_PASSWORD" -Value ([guid]::NewGuid().ToString("N"))
+}
 $env:HUELLADATA_API_PORT = '18932'
 $env:HUELLADATA_REINTENTOS_SEGUNDOS = '15,30'
 $env:GEMINI_API_KEY = ''
@@ -45,7 +49,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Falló el arranque de Compose' }
 try {
   docker compose @compose run --rm --no-deps -T -e PYTHONDONTWRITEBYTECODE=1 `
     -v "${repo}/tools/carga/ensayo_auditoria.py:/ensayo/ensayo_auditoria.py:ro" `
-    -v "${salida}:/resultados" api python /ensayo/ensayo_auditoria.py `
+    -v "${salida}:/resultados" migraciones python /ensayo/ensayo_auditoria.py `
     --salida /resultados --fixture /resultados/fixture.json
   if ($LASTEXITCODE -ne 0) { throw 'Falló el instrumento' }
   foreach ($replica in 1,2) { docker logs "$proyecto-worker-$replica" }

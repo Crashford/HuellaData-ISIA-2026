@@ -133,5 +133,5 @@ def inferir_recomendacion(
         "modeloVersion": version_efectiva,
         "estado": resultado["estado"],
         "afirmaciones": resultado.get("afirmaciones") if isinstance(resultado.get("afirmaciones"), list) else [],
-        "motivoCodigo": (resultado.get("motivoCodigo") or "").strip() or None,
+        "motivoCodigo": resultado.get("motivoCodigo"),
     }

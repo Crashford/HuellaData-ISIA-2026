@@ -11,8 +11,6 @@ x-backend: &backend
     PGHOST: postgres
     PGPORT: "5432"
     PGDATABASE: *db-nombre
-    PGUSER: *db-usuario
-    PGPASSWORD: *db-contrasena
     PGTZ: UTC
 
 services:
@@ -29,16 +27,40 @@ services:
       interval: 3s
       timeout: 3s
       retries: 15
-  migraciones:
+  roles-db:
     <<: *backend
-    command: ["python", "-m", "src.persistencia"]
+    command: ["python", "-m", "src.roles_db", "preparar"]
+    environment:
+      <<: *backend-environment
+      PGUSER: *db-usuario
+      PGPASSWORD: *db-contrasena
+      HUELLADATA_DB_MIGRACIONES_USER: &db-migrador ${HUELLADATA_DB_MIGRACIONES_USER:?Define HUELLADATA_DB_MIGRACIONES_USER en .env}
+      HUELLADATA_DB_MIGRACIONES_PASSWORD: &db-migrador-clave ${HUELLADATA_DB_MIGRACIONES_PASSWORD:?Define HUELLADATA_DB_MIGRACIONES_PASSWORD en .env}
+      HUELLADATA_DB_API_USER: &db-api ${HUELLADATA_DB_API_USER:?Define HUELLADATA_DB_API_USER en .env}
+      HUELLADATA_DB_API_PASSWORD: &db-api-clave ${HUELLADATA_DB_API_PASSWORD:?Define HUELLADATA_DB_API_PASSWORD en .env}
+      HUELLADATA_DB_WORKER_USER: &db-worker ${HUELLADATA_DB_WORKER_USER:?Define HUELLADATA_DB_WORKER_USER en .env}
+      HUELLADATA_DB_WORKER_PASSWORD: &db-worker-clave ${HUELLADATA_DB_WORKER_PASSWORD:?Define HUELLADATA_DB_WORKER_PASSWORD en .env}
     depends_on:
       postgres:
         condition: service_healthy
+  migraciones:
+    <<: *backend
+    command: ["python", "-m", "src.roles_db", "migrar"]
+    environment:
+      <<: *backend-environment
+      PGUSER: *db-migrador
+      PGPASSWORD: *db-migrador-clave
+      HUELLADATA_DB_API_USER: *db-api
+      HUELLADATA_DB_WORKER_USER: *db-worker
+    depends_on:
+      roles-db:
+        condition: service_completed_successfully
   api:
     <<: *backend
     environment:
       <<: *backend-environment
+      PGUSER: *db-api
+      PGPASSWORD: *db-api-clave
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       HUELLADATA_RETENCION_LOGS_DIAS: ${HUELLADATA_RETENCION_LOGS_DIAS:-}
@@ -58,6 +80,8 @@ services:
     <<: *backend
     environment:
       <<: *backend-environment
+      PGUSER: *db-worker
+      PGPASSWORD: *db-worker-clave
       HUELLADATA_FUENTES_SINTETICAS: /fixtures/auditoria_abc.json
       HUELLADATA_REINTENTOS_SEGUNDOS: ${HUELLADATA_REINTENTOS_SEGUNDOS:-15,30}
     volumes:

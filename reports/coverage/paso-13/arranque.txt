@@ -1,0 +1,12 @@
+Proyecto huelladata-e3-cobertura-bc71ea7 con PostgreSQL y volumen nuevos.
+docker compose up --build -d --wait --wait-timeout 120: salida 0.
+Docker 29.8.1; Compose 5.5.1; postgres (PostgreSQL) 16.13.
+api running healthy 0
+frontend running  0
+migraciones exited  0
+postgres running healthy 0
+roles-db exited  0
+worker running  0
+API /health: 200 {"status":"ok","database":"ok"}
+Frontend /: 200
+Frontend /api/health: 200 {"status":"ok","database":"ok"}

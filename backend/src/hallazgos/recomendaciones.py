@@ -23,6 +23,9 @@ from ..seguridad import ErrorAcceso, Sesion, error_recurso
 from .gemini import ErrorGeneracion, inferir_recomendacion
 
 CorpusVersionTexto = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+SOPORTE_INSUFICIENTE = "SOPORTE_INSUFICIENTE"
+CITAS_INVALIDAS = "CITAS_INVALIDAS"
+MOTIVOS_ABSTENCION = frozenset({SOPORTE_INSUFICIENTE, CITAS_INVALIDAS})
 
 
 class SolicitudRecomendacion(BaseModel):
@@ -64,27 +67,30 @@ def _validar_salida(
 ) -> tuple[str, list[dict], str | None]:
     estado_raw = salida.get("estado")
     if estado_raw == "ABSTENCION":
-        motivo = (salida.get("motivoCodigo") or "").strip() or "SOPORTE_INSUFICIENTE"
+        valor = salida.get("motivoCodigo")
+        motivo = valor.strip() if isinstance(valor, str) else None
+        if motivo not in MOTIVOS_ABSTENCION:
+            motivo = SOPORTE_INSUFICIENTE
         return "ABSTENCION", [], motivo
     if estado_raw != "RECOMENDADA":
-        return "ABSTENCION", [], "SOPORTE_INSUFICIENTE"
+        return "ABSTENCION", [], SOPORTE_INSUFICIENTE
 
     afirmaciones_raw = salida.get("afirmaciones")
     if not isinstance(afirmaciones_raw, list) or not afirmaciones_raw:
-        return "ABSTENCION", [], "SOPORTE_INSUFICIENTE"
+        return "ABSTENCION", [], SOPORTE_INSUFICIENTE
 
     por_id = {f["fragmentoId"]: f for f in fragmentos}
 
     # 1. Comprobación de pertenencia al corpus recuperado y literalidad del extracto.
     for afirmacion in afirmaciones_raw:
         if not isinstance(afirmacion, dict):
-            return "ABSTENCION", [], "CITAS_INVALIDAS"
+            return "ABSTENCION", [], CITAS_INVALIDAS
         citas = afirmacion.get("citas")
         if not isinstance(citas, list) or not citas:
-            return "ABSTENCION", [], "CITAS_INVALIDAS"
+            return "ABSTENCION", [], CITAS_INVALIDAS
         for cita in citas:
             if not isinstance(cita, dict):
-                return "ABSTENCION", [], "CITAS_INVALIDAS"
+                return "ABSTENCION", [], CITAS_INVALIDAS
             fid = cita.get("fragmentoId")
             extracto = cita.get("extracto")
             if (
@@ -94,21 +100,21 @@ def _validar_salida(
                 or not extracto.strip()
                 or extracto not in por_id[fid]["textoMinimizado"]
             ):
-                return "ABSTENCION", [], "CITAS_INVALIDAS"
+                return "ABSTENCION", [], CITAS_INVALIDAS
 
     # 2. Comprobación del catálogo de acciones y aplicabilidad de la pauta citada.
     publicadas: list[dict] = []
     for afirmacion in afirmaciones_raw:
         codigo = afirmacion.get("codigoAccion")
         if not isinstance(codigo, str) or codigo not in acciones:
-            return "ABSTENCION", [], "SOPORTE_INSUFICIENTE"
+            return "ABSTENCION", [], SOPORTE_INSUFICIENTE
         citas = afirmacion["citas"]
         respaldada = any(
             _es_aplicable(por_id[c["fragmentoId"]], contexto, codigo)
             for c in citas
         )
         if not respaldada:
-            return "ABSTENCION", [], "SOPORTE_INSUFICIENTE"
+            return "ABSTENCION", [], SOPORTE_INSUFICIENTE
         publicadas.append({
             "codigoAccion": codigo,
             "texto": acciones[codigo],
@@ -232,7 +238,7 @@ def generar_recomendacion(
         modelo_id = str(salida_modelo.get("modeloId") or "desconocido")
         modelo_version = str(salida_modelo.get("modeloVersion") or modelo_id)
     else:
-        estado_final, afirmaciones, motivo_codigo = "ABSTENCION", [], "SOPORTE_INSUFICIENTE"
+        estado_final, afirmaciones, motivo_codigo = "ABSTENCION", [], SOPORTE_INSUFICIENTE
         modelo_id, modelo_version = "sin-invocacion", "sin-invocacion"
 
     fragmentos_publicos = [fragmento_publico(f) for f in fragmentos]
@@ -278,7 +284,7 @@ def generar_recomendacion(
             estado=estado_final, modelo_id=modelo_id, modelo_version=modelo_version,
             codigo_motivo=motivo_codigo, referencia=referencia,
         )
-        if estado_final == "ABSTENCION" and motivo_codigo == "SOPORTE_INSUFICIENTE":
+        if estado_final == "ABSTENCION" and motivo_codigo == SOPORTE_INSUFICIENTE:
             registrar_abstencion_p3(
                 conexion, sesion.org_id, auditoria_id, ejecucion_p3_id, referencia,
             )

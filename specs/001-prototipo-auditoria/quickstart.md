@@ -61,7 +61,7 @@ formulario de acceso del entorno local.
 from datetime import UTC, datetime, timedelta
 from src.seguridad import Sesion, crear_sesion
 print(crear_sesion(Sesion("auditor-demo-p1", "ORG-SIM", "AUDITOR"), datetime.now(UTC) + timedelta(minutes=10)))
-'@ | docker compose exec -T api python -
+'@ | docker compose run --rm -T --no-deps migraciones python -
 ```
 
 La vista trae seleccionado el intervalo del fixture. Tras solicitar, esperar

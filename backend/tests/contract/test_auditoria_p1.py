@@ -27,6 +27,10 @@ class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
         }
         self.assertEqual(self.aceptar(solicitud=equivalente), auditoria_id)
         self.assertEqual(self.aceptar(), auditoria_id)
+        with transaccion() as conexion:
+            self.assertEqual(conexion.execute(
+                "SELECT auditoria_id FROM trabajos_auditoria WHERE org_id = %s", (ORGANIZACION,),
+            ).fetchall(), [(auditoria_id,)])
         pendiente = self.consultar(f"/auditorias/{auditoria_id}")
         self.assertEqual(pendiente["auditoriaId"], auditoria_id)
         self.assertEqual(pendiente["estado"], "PENDIENTE")
@@ -37,6 +41,24 @@ class ContratoAuditoriaP1Tests(PruebaAuditoriaP1):
         respuesta = self.solicitar(solicitud={**SOLICITUD, "hasta": "2026-11-03T00:00:00Z"})
         self.assertEqual(respuesta.status_code, 409)
         self.assertEqual(respuesta.json()["codigo"], "CLAVE_REUTILIZADA")
+
+    def test_solicitud_invalida_no_crea_auditoria_ni_trabajo(self):
+        casos = (
+            ({**SOLICITUD, "hasta": SOLICITUD["desde"]}, "SOLICITUD_INVALIDA"),
+            ({**SOLICITUD, "fuentes": "CRM"}, "ENTRADA_INVALIDA"),
+        )
+        for solicitud, codigo in casos:
+            with self.subTest(codigo=codigo):
+                respuesta = self.solicitar(solicitud=solicitud)
+                self.assertEqual(respuesta.status_code, 422, respuesta.text)
+                self.assertEqual(respuesta.json()["codigo"], codigo)
+                with transaccion() as conexion:
+                    self.assertEqual(conexion.execute("SELECT count(*) FROM auditorias").fetchone(), (0,))
+                    self.assertEqual(conexion.execute("SELECT count(*) FROM trabajos_auditoria").fetchone(), (0,))
+        auditoria_id = self.aceptar()
+        with transaccion() as conexion:
+            self.assertEqual(conexion.execute("SELECT auditoria_id FROM auditorias").fetchall(), [(auditoria_id,)])
+            self.assertEqual(conexion.execute("SELECT auditoria_id FROM trabajos_auditoria").fetchall(), [(auditoria_id,)])
 
     def test_aceptacion_exige_sesion_y_rol_de_auditor(self):
         respuestas = [
