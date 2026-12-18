@@ -47,7 +47,21 @@ def _politica(documento: dict) -> Politica:
     )
 
 
-def _autorizacion(evento: EventoTratamiento, titular: str | None, documentos: tuple[Cobertura, ...]):
+def _registro(item: dict, extracciones: dict[str, dict]) -> RegistroDocumental | None:
+    """Registro estructurado, o el extraído y sellado para un documento (RF-02).
+
+    None indica un documento sin extracción utilizable: abstención, error o ausencia.
+    """
+    if item.get("tipo") != "DOCUMENTO":
+        return RegistroDocumental.model_validate(item)
+    extraccion = extracciones.get(item["id"])
+    if extraccion is None or extraccion.get("estado") != "EXTRAIDA":
+        return None
+    return RegistroDocumental.model_validate(extraccion["registro"])
+
+
+def _autorizacion(evento: EventoTratamiento, titular: str | None, documentos: tuple[Cobertura, ...],
+                  extracciones: dict[str, dict]):
     if titular is None:
         return DecisionAutorizacion(False, True, ())
     versiones, revocaciones = [], []
@@ -55,7 +69,9 @@ def _autorizacion(evento: EventoTratamiento, titular: str | None, documentos: tu
         if cobertura.lectura.fuente_id != "documental" or cobertura.lectura.ambito != evento.identificador_ficticio:
             continue
         for item in cobertura.items:
-            r = RegistroDocumental.model_validate(item)
+            r = _registro(item, extracciones)
+            if r is None:
+                return DecisionAutorizacion(False, True, (item["evidencia"]["idOrigenFicticio"],))
             if r.tipo == "AUTORIZACION":
                 versiones.append(VersionAutorizacion(
                     r.id, titular, 1, frozenset(r.finalidades), r.desde, r.hasta, r.evidencia.evidencia_id,
@@ -82,11 +98,12 @@ def evaluar_snapshot(documento: dict) -> tuple[list[Evaluacion], bool]:
     politicas = tuple(_politica(p) for p in documento["politicas"])
     coberturas = tuple(_cobertura(c) for c in documento["coberturas"])
     vinculos = tuple(VinculoOrigen(**v) for v in documento["vinculos"])
+    extracciones = {e["documentoId"]: e for e in documento.get("extracciones", ())}
     resultados = []
     for item in documento["eventos"]:
         evento = EventoTratamiento.desde_fuente(org_id, EventoFuente.model_validate(item))
         identidad = correlacionar(org_id, evento.fuente_id, evento.identificador_ficticio, vinculos)
-        autorizacion = _autorizacion(evento, identidad.titular_id, coberturas)
+        autorizacion = _autorizacion(evento, identidad.titular_id, coberturas, extracciones)
         reglas = sorted({r.id_rn for politica in politicas for r in politica.reglas}) or ["RN-02"]
         resultados.extend(
             evaluar(documento["auditoriaId"], evento, identidad, autorizacion, coberturas, politicas, id_rn=regla)
@@ -95,5 +112,6 @@ def evaluar_snapshot(documento: dict) -> tuple[list[Evaluacion], bool]:
     parcial = (
         set(documento["fuentes"]) != {"crm", "documental"}
         or any(c.estado != "COMPLETA" for c in coberturas)
+        or any(e["estado"] == "ERROR" for e in extracciones.values())
     )
     return resultados, parcial

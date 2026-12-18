@@ -84,6 +84,9 @@ services:
       PGPASSWORD: *db-worker-clave
       HUELLADATA_FUENTES_SINTETICAS: /fixtures/auditoria_abc.json
       HUELLADATA_REINTENTOS_SEGUNDOS: ${HUELLADATA_REINTENTOS_SEGUNDOS:-15,30}
+      GEMINI_EXTRACCION_API_KEY: ${GEMINI_EXTRACCION_API_KEY:-}
+      GEMINI_EXTRACCION_MODEL: ${GEMINI_EXTRACCION_MODEL:-}
+      HUELLADATA_EXTRACCION_CONCURRENCIA: ${HUELLADATA_EXTRACCION_CONCURRENCIA:-4}
     volumes:
       - ./backend/tests/fixtures/auditoria_abc.json:/fixtures/auditoria_abc.json:ro
     depends_on:

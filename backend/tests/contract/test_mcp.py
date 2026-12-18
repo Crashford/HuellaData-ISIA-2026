@@ -77,7 +77,7 @@ class ContratoMcpTests(TestCase):
     def test_negocia_y_descubre_solo_las_dos_herramientas_de_lectura(self):
         self.negociar()
         herramientas = self.enviar("tools/list", {})["result"]["tools"]
-        self.assertCountEqual([t["name"] for t in herramientas], ["listar_eventos", "consultar_historial"])
+        self.assertCountEqual([t["name"] for t in herramientas], ["listar_eventos", "consultar_historial", "leer_documento"])
         for herramienta in herramientas:
             self.assertEqual(herramienta["inputSchema"]["type"], "object")
             self.assertEqual(herramienta["outputSchema"]["type"], "object")

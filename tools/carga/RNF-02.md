@@ -5,7 +5,7 @@ La [línea base](../../docs/specs/requisitos.md) y el [escenario RNF-02](../../d
 ## Flujo bajo prueba
 
 - [El agente P1](../../backend/src/auditoria/agente.py#L41) recibe los eventos por MCP y consulta el historial por titular. [El servidor MCP](../../backend/src/integraciones/servidor_mcp.py#L72) lee un fixture JSON y filtra registros ya formados. [RegistroDocumental](../../backend/src/integraciones/modelo.py#L32) admite tipo, finalidad, vigencia y referencia de evidencia. [El evaluador de snapshots](../../backend/src/auditoria/evaluacion_snapshot.py#L50) valida esos campos y construye autorizaciones y revocaciones.
-- Esa ruta procesa los historiales estructurados del fixture. No extrae campos de archivos ni de páginas, y no invoca Gemini. El resultado es evidencia parcial de RNF-02. Los 20 registros estructurados sustituyen la carga documental disponible en el prototipo. Contabilizar 0 documentos y 0 páginas procesadas.
+- Con el perfil `estructurado` (predeterminado), esa ruta procesa los historiales ya estructurados del fixture. No extrae campos de páginas ni invoca Gemini, y el resultado es evidencia parcial de RNF-02. El perfil `documental`, al final de esta guía, incluye la extracción. Los 20 registros estructurados sustituyen la carga documental disponible en el prototipo. Contabilizar 0 documentos y 0 páginas procesadas.
 - El fixture se genera de manera determinista para `ORG-SIM`, con 100 eventos entre las 08:00 y 09:39 UTC del 1 de noviembre de 2026, repartidos en los tres titulares reconocidos por P1. Las finalidades alternan facturación y publicidad. Los 20 registros de autorización de facturación se reparten 7/7/6 entre los mismos titulares. El fixture no inyecta fallos. Se usa una base nueva migrada por Compose, sin auditorías previas, y la misma entrada por cada trabajo. Cada POST a `/auditorias` tiene una clave de idempotencia propia.
 - La cadencia prevista es un POST por segundo durante 30 llegadas, con plazo HTTP de 5 s. El cliente envía secuencialmente, sin esperar la finalización de auditorías. Si un POST tarda más que el intervalo, el siguiente sale al quedar libre el cliente y su retraso queda en `envio_real_s`. El script identifica si el `202`, su cuerpo, `Location` y el ID persistido concuerdan. Una aceptación persistida se puede recuperar por clave idempotente aunque falte la confirmación HTTP.
 
@@ -61,3 +61,26 @@ python tools/carga/ensayo_auditoria.py --recalcular (Join-Path $salida 'muestras
 ```
 
 La generación del fixture y el recálculo usan la biblioteca estándar de Python. La medición usa `psycopg` dentro de la imagen del backend. La salida del instrumento indica si la captura se ejecutó. `resumen.json` conserva el resultado de los umbrales y el estado de la aceptación formal.
+
+## Perfil documental (RF-02 incluido)
+
+El perfil `documental` es el que corresponde al escenario completo. Las 20 autorizaciones de cada auditoría llegan como documentos sintéticos de **dos páginas** en texto libre, unos 1 600 caracteres por página, con la vigencia escrita en español ("desde el 1 de octubre de 2026 hasta el 1 de diciembre de 2026"). El worker los lee con `leer_documento` y extrae finalidad y vigencia con Gemini. La validación local exige citas literales y descarta el texto. Para las 30 auditorías son 600 documentos y 1 200 páginas, y cada documento es una llamada a Gemini.
+
+Requisitos:
+- `GEMINI_EXTRACCION_API_KEY` y `GEMINI_EXTRACCION_MODEL` (por ejemplo `gemini-3.5-flash-lite`). Es la credencial del worker. La clave de P3 (`GEMINI_API_KEY`) sigue vacía en el ensayo.
+- Una cuota de proveedor suficiente para unas 600 solicitudes en pocos minutos. Con dos workers y `HUELLADATA_EXTRACCION_CONCURRENCIA=4` hay hasta 8 llamadas simultáneas. Los `429` se reintentan dos veces (2 s y 5 s). Si persisten, el documento queda `ERROR` y el ensayo no cumple.
+
+El bloque es el de la sección anterior, con estos cambios:
+
+```powershell
+$salida = Join-Path $repo 'reports/carga/rnf-02-documental'
+python tools/carga/ensayo_auditoria.py --generar-fixture $env:HUELLADATA_RNF02_FIXTURE --perfil documental
+$env:GEMINI_EXTRACCION_API_KEY = '<clave del worker>'   # o cárgala desde .env
+$env:GEMINI_EXTRACCION_MODEL = 'gemini-3.5-flash-lite'
+$env:HUELLADATA_EXTRACCION_CONCURRENCIA = '4'
+$proyecto = 'huelladata-e3-rnf02-doc'
+# ... mismo arranque de Compose ...
+#   ... migraciones python /ensayo/ensayo_auditoria.py --salida /resultados --fixture /resultados/fixture.json --perfil documental
+```
+
+`resumen.json` añade `documentos_procesados`, `paginas_procesadas`, `extracciones_por_estado`, `extracciones_correctas` (el registro extraído coincide con la vigencia que expresa el texto) y `auditorias_con_texto_documental_en_snapshot`, que debe ser 0. `aceptacion_formal` vale `CUMPLE_PERFIL_DOCUMENTAL` solo si las 30 auditorías terminan `COMPLETADA` en plazo, se procesan los 600 documentos sin `ERROR` y P95 ≤ 90 s y P99 ≤ 180 s. En cualquier otro caso vale `NO_CUMPLE_PERFIL_DOCUMENTAL`.

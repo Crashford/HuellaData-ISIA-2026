@@ -26,6 +26,19 @@ TERMINALES = {"COMPLETADA", "COMPLETADA_PARCIAL", "FALLIDA"}
 ORG = "ORG-SIM"
 TITULARES = ("T-SIM-001", "T-SIM-002", "T-SIM-003")
 SOLICITUD = {"desde": "2026-11-01T00:00:00Z", "hasta": "2026-11-02T00:00:00Z", "fuentes": ["crm", "documental"]}
+PERFILES = ("estructurado", "documental")
+PAGINAS = 2
+VIGENCIA = {"desde": "2026-10-01T00:00:00Z", "hasta": "2026-12-01T00:00:00Z", "finalidades": ["FACTURACION"]}
+CLAUSULAS = (
+    "El responsable del tratamiento informa que los datos se conservan durante el tiempo necesario para la finalidad "
+    "autorizada y conforme a la normativa aplicable.",
+    "El titular puede conocer, actualizar, rectificar y suprimir sus datos, así como revocar esta autorización, "
+    "mediante los canales de atención descritos en la política de tratamiento.",
+    "El responsable adopta medidas técnicas, humanas y administrativas para proteger la información contra acceso "
+    "no autorizado, pérdida o adulteración.",
+    "La entrega de los datos es voluntaria y el titular declara haber recibido la información sobre sus derechos y "
+    "sobre el carácter facultativo de las respuestas a preguntas sobre datos sensibles.",
+)
 
 
 def evidencia(fuente, identificador):
@@ -33,7 +46,19 @@ def evidencia(fuente, identificador):
             "hash": sha256(identificador.encode()).hexdigest()}
 
 
-def generar_fixture():
+def paginas_documento(n):
+    """Documento sintético de dos páginas que expresa VIGENCIA en texto libre."""
+    relleno = " ".join(CLAUSULAS)
+    return [
+        f"FORMATO DE AUTORIZACIÓN DE TRATAMIENTO DE DATOS PERSONALES · Expediente sintético RNF02-DOC-{n:02d}. "
+        "El titular identificado en el expediente autoriza de manera previa, expresa e informada el tratamiento de "
+        f"sus datos personales para la finalidad de facturación de los servicios contratados. {relleno} {relleno}",
+        "Vigencia. La presente autorización rige desde el 1 de octubre de 2026 hasta el 1 de diciembre de 2026, "
+        f"salvo revocación previa del titular. {relleno} {relleno} Firma del titular registrada en el expediente.",
+    ]
+
+
+def generar_fixture(perfil="estructurado"):
     eventos = []
     historial = {titular: [] for titular in TITULARES}
     for n in range(EVENTOS):
@@ -41,14 +66,25 @@ def generar_fixture():
         eventos.append({"eventoId": f"RNF02-EV-{n:03d}", "identificadorFicticio": TITULARES[n % 3],
                         "instante": instante.isoformat(), "finalidad": ("FACTURACION", "PUBLICIDAD")[n % 2],
                         "evidencia": evidencia("crm", f"RNF02-CRM-{n:03d}")})
+    documentos = {}
     for n in range(REGISTROS):
-        historial[TITULARES[n % 3]].append({
-            "id": f"RNF02-AUT-{n:02d}", "tipo": "AUTORIZACION", "finalidades": ["FACTURACION"],
-            "desde": "2026-10-01T00:00:00Z", "hasta": "2026-12-01T00:00:00Z",
-            "evidencia": evidencia("documental", f"RNF02-DOC-{n:02d}"),
-        })
-    return {"organizacionId": ORG, "solicitud": SOLICITUD, "eventos": eventos,
-            "historial": historial, "fallosDocumentales": {}}
+        if perfil == "documental":
+            historial[TITULARES[n % 3]].append({
+                "id": f"RNF02-AUT-{n:02d}", "tipo": "DOCUMENTO", "paginas": PAGINAS,
+                "evidencia": evidencia("documental", f"RNF02-DOC-{n:02d}"),
+            })
+            documentos[f"RNF02-AUT-{n:02d}"] = {"paginas": paginas_documento(n), "esperado": VIGENCIA}
+        else:
+            historial[TITULARES[n % 3]].append({
+                "id": f"RNF02-AUT-{n:02d}", "tipo": "AUTORIZACION", "finalidades": VIGENCIA["finalidades"],
+                "desde": VIGENCIA["desde"], "hasta": VIGENCIA["hasta"],
+                "evidencia": evidencia("documental", f"RNF02-DOC-{n:02d}"),
+            })
+    fixture = {"organizacionId": ORG, "solicitud": SOLICITUD, "eventos": eventos,
+               "historial": historial, "fallosDocumentales": {}}
+    if perfil == "documental":
+        fixture["documentos"] = documentos
+    return fixture
 
 
 def solicitar(opener, url, token, fila):
@@ -121,6 +157,15 @@ def verificar_volumen(conexion, auditoria_id, fixture):
     """, (ORG, auditoria_id)).fetchall()
     ids_evaluados = [e[0] for e in evaluaciones]
     referencias_usadas = {r for _, _, referencias in evaluaciones for r in referencias}
+    extracciones = datos.get("extracciones", [])
+    esperados = fixture.get("documentos", {})
+    correctas = sum(
+        e["estado"] == "EXTRAIDA" and e["documentoId"] in esperados
+        and sorted(e["registro"]["finalidades"]) == esperados[e["documentoId"]]["esperado"]["finalidades"]
+        and e["registro"]["desde"] == esperados[e["documentoId"]]["esperado"]["desde"]
+        and e["registro"]["hasta"] == esperados[e["documentoId"]]["esperado"]["hasta"]
+        for e in extracciones
+    )
     eventos = Counter(e["eventoId"] for e in fixture["eventos"])
     documentos = [d for registros in fixture["historial"].values() for d in registros]
     registros = Counter(d["id"] for d in documentos)
@@ -134,6 +179,14 @@ def verificar_volumen(conexion, auditoria_id, fixture):
         "ids_registros_coinciden": registros == Counter(historial) == Counter(documentos_snapshot),
         "todas_las_referencias_documentales_presentes": referencias <= referencias_usadas,
         "coberturas": dict(Counter(f"{fuente}:{estado}" for fuente, estado, _ in captura)),
+        "documentos_esperados": len(esperados),
+        "extracciones_por_estado": dict(Counter(e["estado"] for e in extracciones)),
+        "paginas_extraidas": sum(e["paginas"] for e in extracciones if e["estado"] != "ERROR"),
+        "extracciones_correctas": correctas,
+        "texto_documental_en_snapshot": any(
+            pagina[:80] in json.dumps(datos, ensure_ascii=False)
+            for doc in esperados.values() for pagina in doc["paginas"]
+        ),
     }
 
 
@@ -167,11 +220,36 @@ def resumir(filas):
         "umbral_medido_cumplido": bool(duraciones) and valores["p95_s"] <= 90 and valores["p99_s"] <= 180,
         "auditorias_con_volumen_verificado": sum(bool(f.get("ids_eventos_coinciden")) and bool(f.get("ids_registros_coinciden"))
                                                  and bool(f.get("todas_las_referencias_documentales_presentes")) for f in filas),
-        "documentos_procesados": 0, "paginas_procesadas": 0, "aceptacion_formal": "PENDIENTE_EXTRACCION_DOCUMENTAL",
+        **_resumen_documental(filas, valores),
     }
 
 
-def ejecutar(salida, fixture_ruta, url):
+def _resumen_documental(filas, valores):
+    """Conteo de documentos. Las corridas del perfil estructurado conservan su resumen original."""
+    if not any(f.get("documentos_esperados") for f in filas):
+        return {"documentos_procesados": 0, "paginas_procesadas": 0,
+                "aceptacion_formal": "PENDIENTE_EXTRACCION_DOCUMENTAL"}
+    estados = Counter()
+    for fila in filas:
+        estados.update(fila.get("extracciones_por_estado", {}))
+    esperados = sum(f.get("documentos_esperados", 0) for f in filas if f["auditoria_id"])
+    procesados = estados["EXTRAIDA"] + estados["ABSTENCION"]
+    cumple = (
+        len(filas) == AUDITORIAS and all(f["estado"] == "COMPLETADA" and f["terminal_en_plazo"] for f in filas)
+        and procesados == AUDITORIAS * REGISTROS and estados["ERROR"] == 0
+        and valores["p95_s"] is not None and valores["p95_s"] <= 90 and valores["p99_s"] <= 180
+    )
+    return {
+        "documentos_esperados": esperados, "documentos_procesados": procesados,
+        "paginas_procesadas": sum(f.get("paginas_extraidas", 0) for f in filas),
+        "extracciones_por_estado": dict(estados),
+        "extracciones_correctas": sum(f.get("extracciones_correctas", 0) for f in filas),
+        "auditorias_con_texto_documental_en_snapshot": sum(bool(f.get("texto_documental_en_snapshot")) for f in filas),
+        "aceptacion_formal": "CUMPLE_PERFIL_DOCUMENTAL" if cumple else "NO_CUMPLE_PERFIL_DOCUMENTAL",
+    }
+
+
+def ejecutar(salida, fixture_ruta, url, perfil="estructurado"):
     import psycopg
     from src.seguridad import Sesion, crear_sesion
 
@@ -179,7 +257,7 @@ def ejecutar(salida, fixture_ruta, url):
         raise RuntimeError("El ensayo requiere Gemini deshabilitado")
     contenido = fixture_ruta.read_bytes()
     fixture = json.loads(contenido)
-    if fixture != generar_fixture():
+    if fixture != generar_fixture(perfil):
         raise ValueError("El fixture debe coincidir con el perfil del ensayo")
     corrida = uuid4().hex
     actor = f"rnf02-{corrida}"
@@ -193,7 +271,8 @@ def ejecutar(salida, fixture_ruta, url):
         for fila in filas:
             archivo.write(json.dumps(fila, ensure_ascii=False) + "\n")
     resultado = {
-        "corrida": corrida, "fixture_sha256": sha256(contenido).hexdigest(), "python": platform.python_version(),
+        "corrida": corrida, "perfil": perfil, "fixture_sha256": sha256(contenido).hexdigest(),
+        "python": platform.python_version(),
         "cadencia_objetivo_s": CADENCIA_S, "plazo_http_s": HTTP_TIMEOUT_S, "sondeo_s": SONDEO_S,
         "plazo_tras_ultimo_post_s": OBSERVACION_S, "limite_en": limite.isoformat(),
         "ultimo_sondeo_en": ahora.isoformat(), "consultas_sondeo": consultas, "medicion": resumir(filas),
@@ -212,16 +291,18 @@ def main():
     acciones.add_argument("--recalcular", type=Path)
     parser.add_argument("--fixture", type=Path, default=Path("/ensayo/fixture.json"))
     parser.add_argument("--url", default="http://api:8000")
+    parser.add_argument("--perfil", choices=PERFILES, default="estructurado",
+                        help="documental: las 20 autorizaciones llegan como documentos de 2 páginas (RF-02)")
     args = parser.parse_args()
     if args.generar_fixture:
         with args.generar_fixture.open("x", encoding="utf-8", newline="\n") as archivo:
-            json.dump(generar_fixture(), archivo, indent=2)
+            json.dump(generar_fixture(args.perfil), archivo, indent=2, ensure_ascii=False)
             archivo.write("\n")
     elif args.recalcular:
         with args.recalcular.open(encoding="utf-8") as archivo:
             print(json.dumps(resumir([json.loads(linea) for linea in archivo]), indent=2))
     else:
-        ejecutar(args.salida, args.fixture, args.url)
+        ejecutar(args.salida, args.fixture, args.url, args.perfil)
 
 
 if __name__ == "__main__":

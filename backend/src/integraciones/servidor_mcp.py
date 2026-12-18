@@ -10,7 +10,7 @@ import sys
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..configuracion import en_utc
-from .modelo import EventoFuente, RegistroDocumental
+from .modelo import DocumentoFuente, DocumentoReferencia, EventoFuente, RegistroDocumental
 
 PROTOCOLO = "2025-11-25"
 
@@ -31,19 +31,25 @@ class ConsultarHistorial(PaginaEntrada):
     hasta: datetime
 
 
+class LeerDocumento(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    documentoId: str = Field(min_length=1)
+
+
 class PaginaEventos(BaseModel):
     items: list[EventoFuente]
     siguienteCursor: str | None = None
 
 
 class PaginaHistorial(BaseModel):
-    items: list[RegistroDocumental]
+    items: list[RegistroDocumental | DocumentoReferencia]
     siguienteCursor: str | None = None
 
 
 CATALOGO = {
     "listar_eventos": (ListarEventos, PaginaEventos),
     "consultar_historial": (ConsultarHistorial, PaginaHistorial),
+    "leer_documento": (LeerDocumento, DocumentoFuente),
 }
 
 
@@ -80,6 +86,8 @@ class FuentesSinteticas:
         self.org_id = org_id
 
     def consultar(self, herramienta: str, parametros: BaseModel) -> dict:
+        if isinstance(parametros, LeerDocumento):
+            return self.leer_documento(parametros.documentoId)
         if isinstance(parametros, ListarEventos):
             desde, hasta = en_utc(parametros.desde), en_utc(parametros.hasta)
             if desde >= hasta:
@@ -102,6 +110,20 @@ class FuentesSinteticas:
                     items.append(minimizar(item))
         filtro = {"orgId": self.org_id, "herramienta": herramienta, **parametros.model_dump(mode="json", exclude={"cursor", "limite"})}
         return paginar(items, filtro, parametros.cursor, parametros.limite)
+
+
+    def leer_documento(self, documento_id: str) -> dict:
+        referencia = next((
+            item for registros in self.datos["historial"].values() for item in registros
+            if item.get("tipo") == "DOCUMENTO" and item["id"] == documento_id
+        ), None)
+        contenido = self.datos.get("documentos", {}).get(documento_id)
+        if referencia is None or contenido is None:
+            raise ValueError("Documento inexistente.")
+        if len(contenido["paginas"]) != referencia["paginas"]:
+            raise ValueError("El documento no coincide con su referencia.")
+        return {"documentoId": documento_id, "paginas": contenido["paginas"],
+                "evidencia": minimizar(referencia)["evidencia"]}
 
 
 def error(codigo: int, mensaje: str) -> dict:
