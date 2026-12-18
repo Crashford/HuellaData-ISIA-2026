@@ -14,7 +14,10 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from ..configuracion import en_utc
-from .servidor_mcp import PROTOCOLO, PaginaEventos, PaginaHistorial
+from .modelo import DocumentoFuente
+from .servidor_mcp import CATALOGO, PROTOCOLO, PaginaEventos, PaginaHistorial
+
+HERRAMIENTAS = frozenset(CATALOGO)
 
 
 class ErrorMcp(RuntimeError):
@@ -69,7 +72,7 @@ class ClienteMcp:
                 herramienta = params.get("name")
                 self._observador(estado, {
                     "metodo": metodo, "sesionId": self._sesion_id, "solicitudId": self._id,
-                    "herramienta": herramienta if herramienta in {"listar_eventos", "consultar_historial"} else None,
+                    "herramienta": herramienta if herramienta in HERRAMIENTAS else None,
                     "versionProtocolo": PROTOCOLO,
                 })
 
@@ -137,6 +140,9 @@ class ClienteMcp:
         return self._llamar("consultar_historial", {
             "identificadorFicticio": titular, "hasta": en_utc(hasta).isoformat(), "cursor": cursor, "limite": limite,
         }, PaginaHistorial)
+
+    def leer_documento(self, documento_id: str) -> DocumentoFuente:
+        return self._llamar("leer_documento", {"documentoId": documento_id}, DocumentoFuente)
 
 
 @contextmanager

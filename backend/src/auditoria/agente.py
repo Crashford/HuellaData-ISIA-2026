@@ -1,13 +1,17 @@
 """Orquesta P1 en el servidor desde un trabajo y unas versiones persistidas."""
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from datetime import timedelta
+import os
 from pathlib import Path
 
+from ..autorizaciones.extraccion import FINALIDADES_EXTRAIBLES, error_extraccion, validar_extraccion
 from ..identidad.modelo import VinculoOrigen
-from ..integraciones.cliente_mcp import ErrorMcp, abrir_mcp
+from ..integraciones.cliente_mcp import HERRAMIENTAS, ErrorMcp, abrir_mcp
+from ..integraciones.extraccion_gemini import ErrorExtraccion, ExtractorGemini
 from ..integraciones.cobertura import AmbitoLectura, Cobertura, capturar_cobertura, cargar_cobertura
-from ..integraciones.modelo import EventoFuente
+from ..integraciones.modelo import DocumentoReferencia, EventoFuente
 from ..persistencia import transaccion
 from .evaluacion_snapshot import VersionNoDisponible, evaluar_snapshot
 from .motor import VERSION_MOTOR
@@ -21,6 +25,53 @@ from .trabajos import (
 
 class LecturaAplazada(Exception):
     pass
+
+
+def _concurrencia() -> int:
+    valor = int(os.environ.get("HUELLADATA_EXTRACCION_CONCURRENCIA", "4"))
+    if not 1 <= valor <= 16:
+        raise ValueError("HUELLADATA_EXTRACCION_CONCURRENCIA debe estar entre 1 y 16.")
+    return valor
+
+
+def _referencias_documentales(coberturas: list[Cobertura]) -> list[DocumentoReferencia]:
+    vistas = {}
+    for cobertura in coberturas:
+        if cobertura.lectura.fuente_id != "documental" or cobertura.estado != "COMPLETA":
+            continue
+        for item in cobertura.items:
+            if item.get("tipo") == "DOCUMENTO":
+                referencia = DocumentoReferencia.model_validate(item)
+                vistas.setdefault(referencia.id, referencia)
+    return [vistas[clave] for clave in sorted(vistas)]
+
+
+def _extraer_documentos(cliente, referencias: list[DocumentoReferencia], extractor) -> list[dict]:
+    """Lee cada documento por MCP, extrae en paralelo y descarta el texto.
+
+    El resultado conserva solo los campos validados, las citas que los respaldan y,
+    ante un fallo técnico, un código interno. Nunca el cuerpo del proveedor.
+    """
+    modelo = getattr(extractor, "modelo", None)
+    leidos, resultados = [], {}
+    for referencia in referencias:
+        try:
+            leidos.append(cliente.leer_documento(referencia.id))
+        except ErrorMcp as error:
+            resultados[referencia.id] = error_extraccion(referencia.id, referencia.paginas, error.codigo, modelo=modelo)
+
+    def extraer(documento):
+        try:
+            salida = extractor.extraer(documento, FINALIDADES_EXTRAIBLES)
+        except ErrorExtraccion as error:
+            return error_extraccion(documento.documentoId, len(documento.paginas), error.codigo, modelo=modelo)
+        return validar_extraccion(documento, salida, modelo=modelo)
+
+    if leidos:
+        with ThreadPoolExecutor(max_workers=min(_concurrencia(), len(leidos))) as hilos:
+            for resultado in hilos.map(extraer, leidos):
+                resultados[resultado["documentoId"]] = resultado
+    return [resultados[clave] for clave in sorted(resultados)]
 
 
 def _leer(trabajo: Trabajo, cliente, ambito: AmbitoLectura, pausas: tuple[float, float]) -> Cobertura:
@@ -38,17 +89,18 @@ def _leer(trabajo: Trabajo, cliente, ambito: AmbitoLectura, pausas: tuple[float,
     return cobertura
 
 
-def _capturar(trabajo: Trabajo, auditoria: dict, ruta_fuentes: Path, pausas: tuple[float, float]) -> dict:
+def _capturar(trabajo: Trabajo, auditoria: dict, ruta_fuentes: Path, pausas: tuple[float, float], extractor) -> dict:
     org_id, auditoria_id = trabajo.org_id, trabajo.auditoria_id
     desde, hasta = auditoria["desde"], auditoria["hasta"]
     coberturas = []
     eventos = []
+    extracciones = []
 
     def observar(estado, detalles) -> None:
         registrar_resultado_mcp(trabajo, estado, DetallesMcp.model_validate(detalles))
 
     with abrir_mcp(org_id, ruta_fuentes, observador=observar) as cliente:
-        if set(cliente.listar_herramientas()) != {"listar_eventos", "consultar_historial"}:
+        if set(cliente.listar_herramientas()) != HERRAMIENTAS:
             raise ErrorMcp("OPERACION_DENEGADA")
         if "crm" in auditoria["fuentes"]:
             cobertura = _leer(trabajo, cliente, AmbitoLectura(org_id, auditoria_id, "crm", "*", desde, hasta), pausas)
@@ -59,6 +111,10 @@ def _capturar(trabajo: Trabajo, auditoria: dict, ruta_fuentes: Path, pausas: tup
                 coberturas.append(_leer(
                     trabajo, cliente, AmbitoLectura(org_id, auditoria_id, "documental", titular, desde, hasta), pausas,
                 ))
+            referencias = _referencias_documentales(coberturas)
+            if referencias:
+                extracciones = _extraer_documentos(cliente, referencias, extractor)
+                renovar_trabajo(trabajo)
     for cobertura in coberturas:
         if cobertura.estado != "COMPLETA":
             referencia = Referencia("COBERTURA", cobertura.lectura.cobertura_id)
@@ -70,12 +126,15 @@ def _capturar(trabajo: Trabajo, auditoria: dict, ruta_fuentes: Path, pausas: tup
         asdict(VinculoOrigen(org_id, "crm", titular, titular))
         for titular in ("T-SIM-001", "T-SIM-002", "T-SIM-003")
     ] if org_id == "ORG-SIM" else []
-    return {
+    documento = {
         "orgId": org_id, "auditoriaId": auditoria_id, "motorVersion": auditoria["motor_version"],
         "politicas": auditoria["politicas"], "eventos": [e.model_dump(mode="json") for e in eventos],
         "coberturas": [asdict(c) for c in coberturas],
         "vinculos": vinculos, "fuentes": auditoria["fuentes"], "desde": desde, "hasta": hasta,
     }
+    if extracciones:
+        documento["extracciones"] = extracciones
+    return documento
 
 
 def _finalizar(trabajo: Trabajo, *, snapshot=None, resultados=(), parcial=False) -> str:
@@ -108,12 +167,12 @@ def _finalizar(trabajo: Trabajo, *, snapshot=None, resultados=(), parcial=False)
     return estado
 
 
-def ejecutar_trabajo(trabajo: Trabajo, ruta_fuentes: Path, *, pausas=(15.0, 30.0)) -> str:
+def ejecutar_trabajo(trabajo: Trabajo, ruta_fuentes: Path, *, pausas=(15.0, 30.0), extractor=None) -> str:
     try:
         snapshot = cargar_snapshot(trabajo.org_id, trabajo.auditoria_id)
         if snapshot is None:
             auditoria = cargar_auditoria(trabajo.org_id, trabajo.auditoria_id)
-            documento = _capturar(trabajo, auditoria, ruta_fuentes, pausas)
+            documento = _capturar(trabajo, auditoria, ruta_fuentes, pausas, extractor or ExtractorGemini())
             snapshot = sellar_snapshot(trabajo, documento)
         if (snapshot.contenido["orgId"], snapshot.contenido["auditoriaId"]) != (trabajo.org_id, trabajo.auditoria_id):
             raise IntegridadSnapshot("El alcance del snapshot no coincide con el trabajo.")

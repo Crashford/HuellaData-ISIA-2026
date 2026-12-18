@@ -31,7 +31,7 @@ class DetallesMcp(BaseModel):
     metodo: Literal["initialize", "tools/list", "tools/call"]
     sesionId: UUID
     solicitudId: PositiveInt
-    herramienta: Literal["listar_eventos", "consultar_historial"] | None = None
+    herramienta: Literal["listar_eventos", "consultar_historial", "leer_documento"] | None = None
     versionProtocolo: Literal["2025-11-25"]
 
 

@@ -75,7 +75,7 @@ class IntegracionDeComponentesTests(TestCase):
         crm = alcance("crm", "*")
         titulares = ("T-SIM-001", "T-SIM-002", "T-SIM-003")
         with abrir_mcp(ORGANIZACION, RUTA_DATOS) as cliente:
-            self.assertCountEqual(cliente.listar_herramientas(), ["listar_eventos", "consultar_historial"])
+            self.assertCountEqual(cliente.listar_herramientas(), ["listar_eventos", "consultar_historial", "leer_documento"])
             origen = capturar_cobertura(cliente, crm, limite=2)
             documentos = [
                 capturar_cobertura(cliente, alcance("documental", titular), limite=2)

@@ -134,7 +134,7 @@ class AdaptadorGeminiTests(TestCase):
         with patch.dict(os.environ, {"GEMINI_API_KEY": "marcador-ficticio-sd14"}):
             with patch("src.integraciones.cliente_mcp.subprocess.Popen", wraps=subprocess.Popen) as lanzar:
                 with abrir_mcp(ORGANIZACION, RUTA_DATOS) as cliente:
-                    self.assertCountEqual(cliente.listar_herramientas(), ["listar_eventos", "consultar_historial"])
+                    self.assertCountEqual(cliente.listar_herramientas(), ["listar_eventos", "consultar_historial", "leer_documento"])
         lanzar.assert_called_once()
         self.assertNotIn("GEMINI_API_KEY", lanzar.call_args.kwargs["env"])
 
